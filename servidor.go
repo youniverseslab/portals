@@ -1,0 +1,529 @@
+package main
+
+import (
+	"bufio"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
+	"io/fs"
+	"math/big"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+func rutas() http.Handler {
+	m := http.NewServeMux()
+	estaticos, _ := fs.Sub(web, "web")
+
+	// Sin protección: página, fuentes, icono, ping y emparejar.
+	m.HandleFunc("GET /{$}", paginaPrincipal)
+	for _, f := range []string{"geist.woff2", "geist-mono.woff2", "icono.png"} {
+		f := f
+		m.HandleFunc("GET /"+f, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "public, max-age=604800")
+			http.ServeFileFS(w, r, estaticos, f)
+		})
+	}
+	m.HandleFunc("GET /apple-touch-icon.png", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, estaticos, "icono.png") })
+	m.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, estaticos, "icono.png") })
+	m.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("portals")) })
+	m.HandleFunc("POST /api/emparejar", apiEmparejar)
+
+	// Dispositivos emparejados y el propio PC.
+	m.HandleFunc("GET /api/estado", conAcceso(apiEstado))
+	m.HandleFunc("GET /d/{nombre}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		servirArchivo(w, r, filepath.Join(carpetaRecibidos(), nombreSeguro(r.PathValue("nombre"))), true)
+	}))
+	m.HandleFunc("GET /v/{nombre}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		servirArchivo(w, r, filepath.Join(carpetaRecibidos(), nombreSeguro(r.PathValue("nombre"))), false)
+	}))
+	m.HandleFunc("POST /api/borrar", conAcceso(apiBorrar))
+	m.HandleFunc("POST /api/subida", conAcceso(apiCrearSubida))
+	m.HandleFunc("GET /api/subida/{id}", conAcceso(apiEstadoSubida))
+	m.HandleFunc("PUT /api/subida/{id}", conAcceso(apiTrozo))
+	m.HandleFunc("GET /api/compartida", conAcceso(apiCompartida))
+	m.HandleFunc("GET /c/{ruta...}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		ruta, err := rutaCompartida(r.PathValue("ruta"))
+		if err != nil {
+			http.Error(w, "No encontrado", 404)
+			return
+		}
+		servirArchivo(w, r, ruta, r.URL.Query().Get("ver") == "")
+	}))
+	m.HandleFunc("POST /api/zip", conAcceso(apiZip))
+	m.HandleFunc("POST /api/texto", conAcceso(apiTexto))
+	m.HandleFunc("POST /api/texto/borrar", conAcceso(apiBorrarTexto))
+
+	// Solo desde el propio PC.
+	m.HandleFunc("GET /qr.svg", soloPC(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write([]byte(qrSVG(urlEmparejar())))
+	}))
+	m.HandleFunc("POST /api/codigo-nuevo", soloPC(func(w http.ResponseWriter, r *http.Request) {
+		emp.Lock()
+		nuevoCodigo()
+		emp.Unlock()
+		jsonResp(w, map[string]bool{"ok": true})
+	}))
+	m.HandleFunc("POST /api/dispositivo", soloPC(apiDispositivo))
+	m.HandleFunc("POST /api/ajustes", soloPC(apiAjustes))
+	m.HandleFunc("POST /api/carpeta", soloPC(apiCarpeta))
+	m.HandleFunc("POST /api/salir", soloPC(func(w http.ResponseWriter, r *http.Request) {
+		jsonResp(w, map[string]bool{"ok": true})
+		go func() { time.Sleep(300 * time.Millisecond); salir() }()
+	}))
+
+	return cabeceras(m)
+}
+
+func cabeceras(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		// Con el cifrado activado, lo que llega sin cifrar desde la red se redirige.
+		cfgMu.Lock()
+		https := cfg.HTTPS
+		cfgMu.Unlock()
+		if https && r.TLS == nil && !esLocal(r) && r.Method == "GET" {
+			http.Redirect(w, r, "https://"+r.Host+r.URL.RequestURI(), http.StatusTemporaryRedirect)
+			return
+		}
+		// Peticiones que cambian algo: solo desde nuestra propia página.
+		if r.Method != "GET" && r.Method != "HEAD" {
+			if o := r.Header.Get("Origin"); o != "" && !strings.HasSuffix(o, "://"+r.Host) {
+				http.Error(w, "Origen no permitido", 403)
+				return
+			}
+		}
+		h.ServeHTTP(w, r)
+	})
+}
+
+func conAcceso(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		local, d := quien(r)
+		if !local && d == nil {
+			jsonErr(w, 401, "sin-acceso")
+			return
+		}
+		h(w, r)
+	}
+}
+
+func soloPC(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !esLocal(r) {
+			jsonErr(w, 403, "solo-pc")
+			return
+		}
+		h(w, r)
+	}
+}
+
+func paginaPrincipal(w http.ResponseWriter, r *http.Request) {
+	if c := r.URL.Query().Get("c"); c != "" {
+		if local, d := quien(r); local || d != nil {
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		if consumirCodigo(c) {
+			alta(w, r)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+		} else {
+			http.Redirect(w, r, "/?caducado=1", http.StatusSeeOther)
+		}
+		return
+	}
+	b, _ := web.ReadFile("web/index.html")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+	w.Write(b)
+}
+
+func apiEmparejar(w http.ResponseWriter, r *http.Request) {
+	var d struct{ Codigo string }
+	if leerJSON(r, &d) != nil || !consumirCodigo(d.Codigo) {
+		jsonErr(w, 403, "codigo")
+		return
+	}
+	nombre := alta(w, r)
+	jsonResp(w, map[string]string{"nombre": nombre})
+}
+
+func apiEstado(w http.ResponseWriter, r *http.Request) {
+	local, d := quien(r)
+	textosMu.Lock()
+	tx := append([]Texto{}, textos...)
+	textosMu.Unlock()
+	compartida := ""
+	if c := carpetaCompartida(); c != "" {
+		compartida = filepath.Base(c)
+	}
+	out := map[string]any{
+		"version": version, "pc": nombrePC(), "local": local, "idioma": idiomaElegido(),
+		"archivos": listarRecibidos(), "textos": tx, "compartida": compartida,
+	}
+	if d != nil {
+		out["yo"] = d.Nombre
+	}
+	if local {
+		codigo, caduca := codigoActual()
+		cfgMu.Lock()
+		out["ajustes"] = map[string]any{
+			"recordar": !cfg.NoRecordar, "https": cfg.HTTPS, "recibidos": cfg.Recibidos,
+			"compartida": cfg.Compartida, "inicio": inicioActivado(), "so": soNombre(),
+		}
+		cfgMu.Unlock()
+		out["codigo"] = codigo
+		out["caduca"] = int(time.Until(caduca).Seconds())
+		out["url"] = urlEmparejar()
+		out["dispositivos"] = listaDispositivos()
+	}
+	jsonResp(w, out)
+}
+
+func apiBorrar(w http.ResponseWriter, r *http.Request) {
+	var d struct{ Nombres []string }
+	if leerJSON(r, &d) != nil {
+		jsonErr(w, 400, "json")
+		return
+	}
+	for _, n := range d.Nombres {
+		os.Remove(filepath.Join(carpetaRecibidos(), nombreSeguro(n)))
+	}
+	jsonResp(w, map[string]bool{"ok": true})
+}
+
+func apiCrearSubida(w http.ResponseWriter, r *http.Request) {
+	var d struct {
+		Nombre string
+		Tam    int64
+	}
+	if leerJSON(r, &d) != nil {
+		jsonErr(w, 400, "json")
+		return
+	}
+	s, err := crearSubida(d.Nombre, d.Tam, nombreOrigen(r))
+	if err != nil {
+		jsonErr(w, 500, err.Error())
+		return
+	}
+	jsonResp(w, map[string]any{"id": s.ID, "offset": 0})
+}
+
+func apiEstadoSubida(w http.ResponseWriter, r *http.Request) {
+	s := buscarSubida(r.PathValue("id"))
+	if s == nil {
+		jsonErr(w, 404, "no-existe")
+		return
+	}
+	jsonResp(w, map[string]any{"offset": s.recibido()})
+}
+
+func apiTrozo(w http.ResponseWriter, r *http.Request) {
+	s := buscarSubida(r.PathValue("id"))
+	if s == nil {
+		jsonErr(w, 404, "no-existe")
+		return
+	}
+	off, nombre, err := s.escribir(atoi64(r.URL.Query().Get("offset")), r.Body)
+	if err == errDesfase {
+		jsonCodigo(w, 409, map[string]any{"offset": off})
+		return
+	}
+	if err != nil {
+		jsonCodigo(w, 500, map[string]any{"offset": off, "error": err.Error()})
+		return
+	}
+	jsonResp(w, map[string]any{"offset": off, "fin": nombre != "", "nombre": nombre})
+}
+
+func apiCompartida(w http.ResponseWriter, r *http.Request) {
+	rel := r.URL.Query().Get("ruta")
+	lista, err := listarCompartida(rel)
+	if err != nil {
+		jsonErr(w, 404, "no-disponible")
+		return
+	}
+	jsonResp(w, map[string]any{"raiz": filepath.Base(carpetaCompartida()), "ruta": rel, "entradas": lista})
+}
+
+func apiZip(w http.ResponseWriter, r *http.Request) {
+	r.ParseForm()
+	nombres := r.Form["n"]
+	if r.Form.Get("origen") == "compartida" {
+		enviarZip(w, r.Form.Get("ruta"), nombres, true)
+	} else {
+		enviarZip(w, carpetaRecibidos(), nombres, false)
+	}
+}
+
+func apiTexto(w http.ResponseWriter, r *http.Request) {
+	var d struct{ Texto string }
+	if leerJSON(r, &d) != nil || strings.TrimSpace(d.Texto) == "" {
+		jsonErr(w, 400, "texto")
+		return
+	}
+	if len(d.Texto) > 200_000 {
+		d.Texto = d.Texto[:200_000]
+	}
+	textosMu.Lock()
+	textos = append([]Texto{{aleatorio(6), d.Texto, float64(time.Now().UnixMilli()) / 1000, nombreOrigen(r)}}, textos...)
+	if len(textos) > 30 {
+		textos = textos[:30]
+	}
+	textosMu.Unlock()
+	jsonResp(w, map[string]bool{"ok": true})
+}
+
+func apiBorrarTexto(w http.ResponseWriter, r *http.Request) {
+	var d struct{ ID string }
+	leerJSON(r, &d)
+	textosMu.Lock()
+	nuevos := textos[:0]
+	for _, x := range textos {
+		if x.ID != d.ID {
+			nuevos = append(nuevos, x)
+		}
+	}
+	textos = nuevos
+	textosMu.Unlock()
+	jsonResp(w, map[string]bool{"ok": true})
+}
+
+func apiDispositivo(w http.ResponseWriter, r *http.Request) {
+	var d struct{ ID, Nombre, Accion string }
+	if leerJSON(r, &d) != nil {
+		jsonErr(w, 400, "json")
+		return
+	}
+	switch d.Accion {
+	case "renombrar":
+		if !renombrarDispositivo(d.ID, d.Nombre) {
+			jsonErr(w, 400, "nombre")
+			return
+		}
+	case "olvidar":
+		olvidarDispositivo(d.ID)
+	}
+	jsonResp(w, map[string]bool{"ok": true})
+}
+
+func apiAjustes(w http.ResponseWriter, r *http.Request) {
+	var d struct {
+		Recordar *bool
+		HTTPS    *bool
+		Inicio   *bool
+		Idioma   *string
+	}
+	if leerJSON(r, &d) != nil {
+		jsonErr(w, 400, "json")
+		return
+	}
+	if d.Inicio != nil {
+		if err := fijarInicio(*d.Inicio); err != nil {
+			jsonErr(w, 500, err.Error())
+			return
+		}
+	}
+	cfgMu.Lock()
+	if d.Recordar != nil {
+		cfg.NoRecordar = !*d.Recordar
+	}
+	if d.HTTPS != nil {
+		cfg.HTTPS = *d.HTTPS
+	}
+	if d.Idioma != nil && (*d.Idioma == "es" || *d.Idioma == "en") {
+		cfg.Idioma = *d.Idioma
+	}
+	guardarConfig()
+	cfgMu.Unlock()
+	if d.Idioma != nil {
+		idiomaCambiado()
+	}
+	jsonResp(w, map[string]bool{"ok": true})
+}
+
+func apiCarpeta(w http.ResponseWriter, r *http.Request) {
+	var d struct{ Cual, Accion, Ruta string }
+	if leerJSON(r, &d) != nil || (d.Cual != "recibidos" && d.Cual != "compartida") {
+		jsonErr(w, 400, "json")
+		return
+	}
+	actual := carpetaRecibidos()
+	if d.Cual == "compartida" {
+		actual = carpetaCompartida()
+	}
+	switch d.Accion {
+	case "abrir":
+		if actual != "" {
+			abrir(actual)
+		}
+		jsonResp(w, map[string]bool{"ok": true})
+		return
+	case "quitar":
+		if d.Cual == "compartida" {
+			cfgMu.Lock()
+			cfg.Compartida = ""
+			guardarConfig()
+			cfgMu.Unlock()
+		}
+		jsonResp(w, map[string]bool{"ok": true})
+		return
+	case "elegir":
+		ruta, err := elegirCarpeta(t("Elige una carpeta para Portals", "Choose a folder for Portals"))
+		if err != nil {
+			jsonErr(w, 501, "sin-dialogo")
+			return
+		}
+		if ruta == "" {
+			jsonResp(w, map[string]bool{"cancelado": true})
+			return
+		}
+		d.Ruta = ruta
+	}
+	ruta := strings.TrimSpace(d.Ruta)
+	if ruta == "" || !filepath.IsAbs(ruta) {
+		jsonErr(w, 400, "ruta")
+		return
+	}
+	ruta = filepath.Clean(ruta)
+	if d.Cual == "recibidos" {
+		if err := os.MkdirAll(ruta, 0o755); err != nil || !esEscribible(ruta) {
+			jsonErr(w, 400, "ruta")
+			return
+		}
+	} else if info, err := os.Stat(ruta); err != nil || !info.IsDir() {
+		jsonErr(w, 400, "ruta")
+		return
+	}
+	cfgMu.Lock()
+	if d.Cual == "recibidos" {
+		cfg.Recibidos = ruta
+	} else {
+		cfg.Compartida = ruta
+	}
+	guardarConfig()
+	cfgMu.Unlock()
+	jsonResp(w, map[string]any{"ok": true, "ruta": ruta})
+}
+
+// ------------------------------------------------------------------ HTTP y HTTPS en el mismo puerto
+
+type conexionLeida struct {
+	net.Conn
+	r *bufio.Reader
+}
+
+func (c *conexionLeida) Read(p []byte) (int, error) { return c.r.Read(p) }
+
+type muxListener struct {
+	net.Listener
+	ch chan net.Conn
+}
+
+func (m *muxListener) Accept() (net.Conn, error) {
+	c, ok := <-m.ch
+	if !ok {
+		return nil, net.ErrClosed
+	}
+	return c, nil
+}
+
+var tlsConfig = &tls.Config{GetCertificate: certificado, MinVersion: tls.VersionTLS12}
+
+// nuevoMuxListener mira el primer byte de cada conexión: si es el saludo de
+// TLS la trata como HTTPS; si no, como HTTP normal.
+func nuevoMuxListener(ln net.Listener) net.Listener {
+	m := &muxListener{Listener: ln, ch: make(chan net.Conn)}
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				close(m.ch)
+				return
+			}
+			go func() {
+				c.SetReadDeadline(time.Now().Add(15 * time.Second))
+				br := bufio.NewReader(c)
+				b, err := br.Peek(1)
+				c.SetReadDeadline(time.Time{})
+				if err != nil {
+					c.Close()
+					return
+				}
+				pc := &conexionLeida{c, br}
+				if b[0] == 0x16 {
+					m.ch <- tls.Server(pc, tlsConfig)
+				} else {
+					m.ch <- pc
+				}
+			}()
+		}
+	}()
+	return m
+}
+
+var cert struct {
+	sync.Mutex
+	c  *tls.Certificate
+	ip string
+}
+
+// certificado crea (y guarda) un certificado propio. Se rehace si cambia la IP.
+func certificado(*tls.ClientHelloInfo) (*tls.Certificate, error) {
+	cert.Lock()
+	defer cert.Unlock()
+	ip := ipLocal()
+	if cert.c != nil && cert.ip == ip {
+		return cert.c, nil
+	}
+	rc, rk := filepath.Join(dirDatos, "portals-cert.pem"), filepath.Join(dirDatos, "portals-clave.pem")
+	if c, err := tls.LoadX509KeyPair(rc, rk); err == nil {
+		if x, err := x509.ParseCertificate(c.Certificate[0]); err == nil && x.NotAfter.After(time.Now()) {
+			for _, i := range x.IPAddresses {
+				if i.String() == ip {
+					cert.c, cert.ip = &c, ip
+					return cert.c, nil
+				}
+			}
+		}
+	}
+	clave, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		return nil, err
+	}
+	serie, _ := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 120))
+	host := nombrePC()
+	tpl := &x509.Certificate{
+		SerialNumber: serie,
+		Subject:      pkix.Name{CommonName: "Portals " + host, Organization: []string{"Portals"}},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().AddDate(10, 0, 0),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		DNSNames:     []string{host, host + ".local", "localhost"},
+		IPAddresses:  []net.IP{net.ParseIP(ip), net.ParseIP("127.0.0.1")},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &clave.PublicKey, clave)
+	if err != nil {
+		return nil, err
+	}
+	kb, _ := x509.MarshalECPrivateKey(clave)
+	os.WriteFile(rc, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o600)
+	os.WriteFile(rk, pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: kb}), 0o600)
+	c := tls.Certificate{Certificate: [][]byte{der}, PrivateKey: clave}
+	cert.c, cert.ip = &c, ip
+	return cert.c, nil
+}

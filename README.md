@@ -1,0 +1,64 @@
+# Portals
+
+**Abre un portal entre tus dispositivos.** Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, por tu Wi‑Fi. Sin cables, sin nube y sin cuentas. Gratis.
+
+*Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, over your Wi‑Fi. No cables, no cloud, no accounts. Free.*
+
+👉 **https://youniversesvideo.github.io/portals/**
+
+## Descargar
+
+| Sistema | Archivo |
+|---|---|
+| Windows | [Portals.exe](https://github.com/youniversesvideo/portals/releases/latest/download/Portals.exe) |
+| Mac y Linux | [Portals-todos-los-sistemas.zip](https://github.com/youniversesvideo/portals/releases/latest/download/Portals-todos-los-sistemas.zip) |
+
+No hace falta instalarlo: es un solo archivo. En el móvil no hay que instalar nada, porque se usa desde el navegador.
+
+La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sale porque el programa es nuevo y no tiene firma de pago. Pulsa **Más información** y luego **Ejecutar de todas formas**. Solo pasa una vez en cada ordenador.
+
+## Cómo funciona
+
+1. **Abre Portals** en el ordenador. Aparece su icono junto al reloj y una página con un código QR.
+2. **Escanea el QR** con el móvil, que tiene que estar conectado a la misma Wi‑Fi. Ese móvil queda recordado.
+3. **Envía** archivos desde cualquiera de los dos.
+
+## Qué incluye
+
+- Archivos de cualquier tipo y tamaño, sin compresión.
+- Envíos que se reanudan si se corta la conexión.
+- Descarga de varios archivos a la vez en un ZIP.
+- Carpeta compartida opcional, de solo lectura.
+- Portapapeles compartido entre dispositivos.
+- Avisos del sistema al recibir algo.
+- En Windows, opción de arrancar con el sistema.
+- En español e inglés.
+
+## Privacidad
+
+- Los archivos van directamente de un dispositivo a otro por tu red. No pasan por internet ni por ningún servidor.
+- Cada código QR vale una sola vez y caduca a los 5 minutos.
+- Cada dispositivo tiene su propia llave, y se puede olvidar en cualquier momento.
+- Hay una opción de conexión cifrada (HTTPS) para redes Wi‑Fi públicas.
+
+## Preguntas frecuentes
+
+**¿Necesita internet?** No. Basta con que el móvil y el ordenador estén en la misma red. También sirve el punto de acceso del móvil con los datos apagados.
+
+**¿Tiene que estar encendido el ordenador?** Sí. Portals no guarda nada en ningún servidor, así que el ordenador tiene que estar encendido y con Portals abierto.
+
+**¿Funciona con varios dispositivos?** Sí. Se pueden conectar todos los que quieras.
+
+## Código
+
+Portals está escrito en Go, sin dependencias externas, y la interfaz es una página web incluida dentro del propio programa. Para compilarlo hace falta Go 1.22 o superior:
+
+```
+go build -trimpath -ldflags "-s -w" .
+```
+
+Tipografías Geist y Geist Mono (SIL Open Font License).
+
+---
+
+Portals forma parte de [YOUNIVERSES](https://youniversesvideo.github.io/).
