@@ -74,7 +74,7 @@ func iniciarInterfaz() {
 	salir()
 }
 
-func cerrarInterfaz()  {}
+func cerrarInterfaz() {}
 func idiomaCambiado() {}
 
 // ------------------------------------------------------------------ arranque al iniciar sesión

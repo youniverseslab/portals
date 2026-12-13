@@ -50,6 +50,15 @@ var (
 	pCoInitializeEx           = ole32.NewProc("CoInitializeEx")
 	pCoUninitialize           = ole32.NewProc("CoUninitialize")
 	pCoTaskMemFree            = ole32.NewProc("CoTaskMemFree")
+	pCoCreateInstance         = ole32.NewProc("CoCreateInstance")
+	pSHCreateItemFromParsing  = shell32.NewProc("SHCreateItemFromParsingName")
+	pShowWindow               = user32.NewProc("ShowWindow")
+	pDestroyWindow            = user32.NewProc("DestroyWindow")
+	pGetForegroundWindow      = user32.NewProc("GetForegroundWindow")
+	pGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
+	pAttachThreadInput        = user32.NewProc("AttachThreadInput")
+	pGetCurrentThreadId       = kernel32.NewProc("GetCurrentThreadId")
+	pBringWindowToTop         = user32.NewProc("BringWindowToTop")
 	pGetModuleHandleW         = kernel32.NewProc("GetModuleHandleW")
 	pGetUserDefaultUILanguage = kernel32.NewProc("GetUserDefaultUILanguage")
 )
@@ -146,9 +155,9 @@ func ocultar(c *exec.Cmd) {
 
 // abrir muestra una carpeta en el Explorador o abre un enlace en el navegador.
 func abrir(destino string) {
-	pAllowSetForegroundWindow.Call(^uintptr(0)) // ASFW_ANY: que la ventana nueva pueda ponerse delante
+	pAllowSetForegroundWindow.Call(^uintptr(0))                                                                             // ASFW_ANY: que la ventana nueva pueda ponerse delante
 	r, _, _ := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(destino))), 0, 0, 1) // SW_SHOWNORMAL
-	if r <= 32 { // si falla, como último recurso
+	if r <= 32 {                                                                                                            // si falla, como último recurso
 		if strings.HasPrefix(destino, "http") {
 			exec.Command("rundll32", "url.dll,FileProtocolHandler", destino).Start()
 		} else {
@@ -374,8 +383,8 @@ type browseInfo struct {
 }
 
 var (
-	carpetaInicial string
-	selectorMu     sync.Mutex
+	carpetaInicial  string
+	selectorMu      sync.Mutex
 	callbackCarpeta = syscall.NewCallback(func(hwnd, msg, lparam, data uintptr) uintptr {
 		if msg == 1 { // BFFM_INITIALIZED: delante de todo y en la carpeta actual
 			pSetWindowPos.Call(hwnd, ^uintptr(0), 0, 0, 0, 0, 0x1|0x2|0x40) // HWND_TOPMOST, NOSIZE|NOMOVE|SHOWWINDOW
@@ -388,6 +397,54 @@ var (
 	})
 )
 
+type guid struct {
+	D1 uint32
+	D2 uint16
+	D3 uint16
+	D4 [8]byte
+}
+
+var (
+	clsidFileOpenDialog = guid{0xDC1C5A9C, 0xE88A, 0x4DDE, [8]byte{0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7}}
+	iidFileOpenDialog   = guid{0xD57C7288, 0xD4AD, 0x4768, [8]byte{0xBE, 0x02, 0x9D, 0x96, 0x95, 0x32, 0xD9, 0x60}}
+	iidShellItem        = guid{0x43826D1E, 0xE718, 0x42EE, [8]byte{0xBC, 0x55, 0xA1, 0xE2, 0x61, 0xC3, 0x7B, 0xFE}}
+)
+
+// metodo llama al método número i de un objeto COM.
+func metodo(obj unsafe.Pointer, i int, args ...uintptr) uintptr {
+	vtbl := *(*unsafe.Pointer)(obj)
+	fn := *(*uintptr)(unsafe.Add(vtbl, i*int(unsafe.Sizeof(uintptr(0)))))
+	r, _, _ := syscall.SyscallN(fn, append([]uintptr{uintptr(obj)}, args...)...)
+	return r
+}
+
+// ventanaDueña crea una ventanita invisible "siempre encima" en el centro de
+// la pantalla. Lo que se abra colgando de ella sale delante de todo.
+func ventanaDueña() uintptr {
+	inst, _, _ := pGetModuleHandleW.Call(0)
+	w, _, _ := pGetSystemMetrics.Call(0)
+	h, _, _ := pGetSystemMetrics.Call(1)
+	hwnd, _, _ := pCreateWindowExW.Call(0x80|0x8, uintptr(unsafe.Pointer(u16("STATIC"))), uintptr(unsafe.Pointer(u16("Portals"))),
+		0x80000000, w/2, h/3, 1, 1, 0, 0, inst, 0) // WS_EX_TOOLWINDOW|WS_EX_TOPMOST, WS_POPUP
+	if hwnd == 0 {
+		return 0
+	}
+	pShowWindow.Call(hwnd, 5) // SW_SHOW
+	// Para que Windows nos deje pasar al primer plano, nos unimos un momento
+	// a la ventana que lo tiene ahora (el navegador).
+	if fg, _, _ := pGetForegroundWindow.Call(); fg != 0 {
+		suyo, _, _ := pGetWindowThreadProcessId.Call(fg, 0)
+		mio, _, _ := pGetCurrentThreadId.Call()
+		if suyo != 0 && suyo != mio {
+			pAttachThreadInput.Call(mio, suyo, 1)
+			defer pAttachThreadInput.Call(mio, suyo, 0)
+		}
+	}
+	pSetForegroundWindow.Call(hwnd)
+	pBringWindowToTop.Call(hwnd)
+	return hwnd
+}
+
 // elegirCarpeta abre el selector de carpetas de Windows. Devuelve "" si se cancela.
 func elegirCarpeta(titulo string) (string, error) {
 	selectorMu.Lock()
@@ -397,17 +454,71 @@ func elegirCarpeta(titulo string) (string, error) {
 	pCoInitializeEx.Call(0, 0x2) // COINIT_APARTMENTTHREADED
 	defer pCoUninitialize.Call()
 
+	dueña := ventanaDueña()
+	if dueña != 0 {
+		defer pDestroyWindow.Call(dueña)
+	}
+
+	var dlg unsafe.Pointer
+	hr, _, _ := pCoCreateInstance.Call(uintptr(unsafe.Pointer(&clsidFileOpenDialog)), 0, 1, uintptr(unsafe.Pointer(&iidFileOpenDialog)), uintptr(unsafe.Pointer(&dlg)))
+	if int32(hr) < 0 || dlg == nil {
+		return elegirCarpetaClasico(titulo, dueña)
+	}
+	defer metodo(dlg, 2) // Release
+
+	var opts uint32
+	metodo(dlg, 10, uintptr(unsafe.Pointer(&opts)))                                               // GetOptions
+	metodo(dlg, 9, uintptr(opts|0x20|0x40|0x800))                                                 // SetOptions: PICKFOLDERS|FORCEFILESYSTEM|PATHMUSTEXIST
+	metodo(dlg, 17, uintptr(unsafe.Pointer(u16(titulo))))                                         // SetTitle
+	metodo(dlg, 18, uintptr(unsafe.Pointer(u16(t("Elegir esta carpeta", "Choose this folder"))))) // SetOkButtonLabel
+	var inicial unsafe.Pointer
+	if r, _, _ := pSHCreateItemFromParsing.Call(uintptr(unsafe.Pointer(u16(carpetaRecibidos()))), 0, uintptr(unsafe.Pointer(&iidShellItem)), uintptr(unsafe.Pointer(&inicial))); int32(r) >= 0 && inicial != nil {
+		metodo(dlg, 12, uintptr(inicial)) // SetFolder
+		metodo(inicial, 2)
+	}
+
+	hr = metodo(dlg, 3, dueña)    // Show
+	if uint32(hr) == 0x800704C7 { // cancelado por la persona
+		return "", nil
+	}
+	if int32(hr) < 0 {
+		return elegirCarpetaClasico(titulo, dueña)
+	}
+	var item unsafe.Pointer
+	if r := metodo(dlg, 20, uintptr(unsafe.Pointer(&item))); int32(r) < 0 || item == nil { // GetResult
+		return "", errors.New("sin resultado")
+	}
+	defer metodo(item, 2)
+	var texto *uint16
+	if r := metodo(item, 5, 0x80058000, uintptr(unsafe.Pointer(&texto))); int32(r) < 0 || texto == nil { // GetDisplayName(SIGDN_FILESYSPATH)
+		return "", errors.New("carpeta no válida")
+	}
+	defer pCoTaskMemFree.Call(uintptr(unsafe.Pointer(texto)))
+	return utf16Ptr(texto), nil
+}
+
+func utf16Ptr(p *uint16) string {
+	n := 0
+	for *(*uint16)(unsafe.Add(unsafe.Pointer(p), n*2)) != 0 {
+		n++
+	}
+	return syscall.UTF16ToString(unsafe.Slice(p, n))
+}
+
+// elegirCarpetaClasico: el selector antiguo en árbol, por si el moderno no está disponible.
+func elegirCarpetaClasico(titulo string, dueña uintptr) (string, error) {
 	carpetaInicial = carpetaRecibidos()
 	nombre := make([]uint16, 260)
 	bi := browseInfo{
+		HwndOwner:      dueña,
 		PszDisplayName: &nombre[0],
 		LpszTitle:      u16(titulo),
-		UlFlags:        0x1 | 0x10 | 0x40, // solo carpetas | cuadro de texto | estilo nuevo (con "Crear carpeta")
+		UlFlags:        0x1 | 0x10 | 0x40,
 		Lpfn:           callbackCarpeta,
 	}
 	pidl, _, _ := pSHBrowseForFolderW.Call(uintptr(unsafe.Pointer(&bi)))
 	if pidl == 0 {
-		return "", nil // cancelado
+		return "", nil
 	}
 	defer pCoTaskMemFree.Call(pidl)
 	ruta := make([]uint16, 32768)
