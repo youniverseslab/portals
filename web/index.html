@@ -6,6 +6,7 @@
 <title>Portals</title>
 <link rel="icon" href="/icono.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
 <meta name="theme-color" content="#0A0C16">
@@ -157,6 +158,22 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 .ruta-manual{display:flex;gap:8px;margin-top:8px}
 .ruta-manual input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:12px}
 
+/* pantalla de carga (solo al abrir, no al recargar) */
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s ease,visibility .45s}
+#splash.fuera{opacity:0;visibility:hidden}
+#splash svg{animation:entra .6s cubic-bezier(.2,.8,.2,1) both}
+#splash .flecha{opacity:0}
+#splash .viaje{transform-box:fill-box;animation:viaje 1.1s cubic-bezier(.6,0,.3,1) .25s infinite both}
+#splash .anillo{animation:pulso 1.1s ease-in-out .25s infinite}
+#splash span{font-size:26px;font-weight:600;letter-spacing:-.04em;animation:aparece .5s .2s both}
+@keyframes entra{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+/* instalar en el móvil */
+.instalar{display:flex;gap:14px;align-items:flex-start}
+.instalar .info{flex:1;min-width:0}
+.instalar b{font-size:15px;font-weight:600}
+.instalar p{margin:3px 0 0;font-size:13px;color:var(--sub);line-height:1.45}
+.ic-arch{display:block;line-height:0}
+
 /* emparejar */
 .emparejar{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .emparejar .caja{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
@@ -169,6 +186,11 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 </style>
 </head>
 <body>
+<div id="splash" class="oculto" aria-hidden="true">
+  <svg width="96" height="96" viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="#12162A"/><rect x="20" y="24" width="36" height="72" rx="18" fill="#6C5CE7"/><rect class="anillo" x="66" y="27" width="34" height="66" rx="17" fill="none" stroke="#22D3EE" stroke-width="6"/><path class="flecha" d="M38 60 h42 M72 51 l9 9 l-9 9" fill="none" stroke="#ECEEF7" stroke-width="6" stroke-linecap="round"/><rect class="viaje" x="51" y="57" width="18" height="6" rx="3" fill="#ECEEF7"/></svg>
+  <span>Portals</span>
+</div>
+<script>try{if(!sessionStorage.getItem('portals:abierto')){document.getElementById('splash').classList.remove('oculto');sessionStorage.setItem('portals:abierto','1')}}catch(e){}</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -213,6 +235,12 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
       <span id="enviarSub"></span>
     </button>
     <input type="file" id="entrada" multiple hidden>
+
+    <div class="tarjeta instalar oculto" id="instalar">
+      <img src="/icono.png" width="44" height="44" alt="" style="border-radius:11px">
+      <div class="info"><b data-t="instalarT"></b><p id="instalarP"></p>
+        <button class="btn" type="button" id="instalarOk" data-t="entendido" style="margin-top:10px;min-height:36px;padding:6px 14px;font-size:13px"></button></div>
+    </div>
 
     <div class="transf" id="transf" aria-live="polite"></div>
 
@@ -344,6 +372,7 @@ const TXT = {
     carpetaRec: 'Carpeta de recibidos', cambiar: 'Cambiar…', abrir: 'Abrir', guardar: 'Guardar', elegir: 'Elegir carpeta…', dejarCompartir: 'Dejar de compartir',
     compartidaD: 'Opcional. Tus dispositivos podrán ver y descargar lo que haya en ella (solo lectura).', ninguna: 'Ninguna', escribeRuta: 'No hay selector de carpetas en este sistema: escribe la ruta completa.',
     rutaMal: 'Esa carpeta no existe o no se puede usar.', salir: 'Salir de Portals', salirSeguro: '¿Cerrar Portals? Tus dispositivos no podrán enviar nada hasta que lo vuelvas a abrir.', cerrado: 'Portals se ha cerrado.',
+    instalarT: 'Tenlo como una app', instalarIOS: 'En Safari, pulsa Compartir y luego “Añadir a pantalla de inicio”.', instalarAndroid: 'En Chrome, abre el menú ⋮ y pulsa “Añadir a pantalla de inicio”.', entendido: 'Entendido',
     hace: s => s < 60 ? 'ahora' : s < 3600 ? `hace ${Math.floor(s / 60)} min` : s < 86400 ? `hace ${Math.floor(s / 3600)} h` : `hace ${Math.floor(s / 86400)} d`,
   },
   en: {
@@ -367,6 +396,7 @@ const TXT = {
     carpetaRec: 'Received folder', cambiar: 'Change…', abrir: 'Open', guardar: 'Save', elegir: 'Choose folder…', dejarCompartir: 'Stop sharing',
     compartidaD: 'Optional. Your devices can browse and download what’s in it (read‑only).', ninguna: 'None', escribeRuta: 'No folder picker on this system: type the full path.',
     rutaMal: 'That folder doesn’t exist or can’t be used.', salir: 'Quit Portals', salirSeguro: 'Quit Portals? Your devices won’t be able to send anything until you open it again.', cerrado: 'Portals has been closed.',
+    instalarT: 'Keep it as an app', instalarIOS: 'In Safari, tap Share and then “Add to Home Screen”.', instalarAndroid: 'In Chrome, open the ⋮ menu and tap “Add to Home screen”.', entendido: 'Got it',
     hace: s => s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`,
   }
 };
@@ -377,7 +407,7 @@ function aplicarIdioma() {
   $$('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
   $$('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === lang));
   $('#nuevoTexto').placeholder = T('textoPh');
-  ultimaFirma = ''; pintar(); pintarTransferencias();
+  ultimaFirma = ''; pintar(); pintarTransferencias(); if (typeof pintarInstalar === 'function') pintarInstalar();
 }
 $$('[data-idioma]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.idioma; try { localStorage.setItem('portals:idioma', lang); } catch (e) {}
@@ -388,6 +418,23 @@ $$('[data-idioma]').forEach(b => b.addEventListener('click', () => {
 const fmt = n => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i]; };
 const ext = n => (n.includes('.') ? n.split('.').pop() : '').toLowerCase();
 const IMG = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp', 'heic', 'heif'], VID = ['mp4', 'mov', 'm4v', 'webm', '3gp'], AUD = ['mp3', 'm4a', 'wav', 'ogg', 'opus', 'aac', 'flac'], ZIP = ['zip', 'rar', '7z', 'gz', 'tar'];
+const CATEG = e => IMG.includes(e) ? 'img' : VID.includes(e) ? 'vid' : AUD.includes(e) ? 'aud' : ZIP.includes(e) ? 'zip' : e === 'pdf' ? 'pdf' : 'doc';
+const COLOR = { img: ['#22D3EE', '#0A0C16'], vid: ['#6C5CE7', '#FFFFFF'], aud: ['#22D3EE', '#0A0C16'], zip: ['#6C5CE7', '#FFFFFF'], pdf: ['#ECEEF7', '#0A0C16'], doc: ['#9CA3BF', '#0A0C16'] };
+const GLIFO = {
+  img: c => `<circle cx="27" cy="19" r="3" fill="${c}"/><path d="M12 31l6-7 5 5 4-4 6 6" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  vid: c => `<path d="M18 16.5l10 6.5-10 6.5z" fill="${c}"/>`,
+  aud: c => `<path d="M19 29V17l9-2v11" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="17" cy="29" r="2.6" fill="${c}"/><circle cx="26" cy="26" r="2.6" fill="${c}"/>`,
+  zip: c => `<path d="M22 14v2m0 3v2m0 3v2" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><rect x="19.5" y="27" width="5" height="5" rx="1" fill="${c}"/>`,
+  pdf: c => `<path d="M14 18h16M14 23h16M14 28h10" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+  doc: c => `<path d="M14 18h16M14 23h16M14 28h10" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+};
+function iconoArchivo(nombre, alto) {
+  const e = ext(nombre).replace(/[^a-z0-9]/g, '').slice(0, 4), cat = CATEG(e), [b, t] = COLOR[cat];
+  const ancho = Math.round(alto * 44 / 52), etiqueta = (e || '?').toUpperCase();
+  const span = document.createElement('span'); span.className = 'ic-arch';
+  span.innerHTML = `<svg viewBox="0 0 44 52" width="${ancho}" height="${alto}" aria-hidden="true"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="${b}" stroke-width="2"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="${b}" stroke-width="2"/>${GLIFO[cat](b)}<rect x="8" y="36" width="28" height="10" rx="3" fill="${b}"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="${etiqueta.length > 3 ? 6.4 : 7.4}" font-weight="600" fill="${t}">${etiqueta}</text></svg>`;
+  return span;
+}
 const icono = n => { const e = ext(n); return AUD.includes(e) ? 'i-audio' : ZIP.includes(e) ? 'i-zip' : 'i-doc'; };
 const post = (u, d) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d || {}) });
 function aviso(txt) { const t = el('div', { class: 'toast aparece', role: 'status' }, txt); document.body.append(t); setTimeout(() => t.remove(), 2600); }
@@ -419,9 +466,22 @@ $('#formEmparejar').addEventListener('submit', async e => {
 
 /* ---------------- estado ---------------- */
 let estado = null, ultimaFirma = '', fallos = 0, tab = 'recibidos', conocidos = null, caducaAt = 0;
+const t0 = performance.now();
+function quitarSplash() { const sp = $('#splash'); if (sp.classList.contains('oculto') || sp.classList.contains('fuera')) return; setTimeout(() => sp.classList.add('fuera'), Math.max(0, 1200 - (performance.now() - t0))); }
+setTimeout(quitarSplash, 3500);
+const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function pintarInstalar() {
+  let oculto = false; try { oculto = !!localStorage.getItem('portals:instalar-visto'); } catch (e) {}
+  const movil = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || esIOS;
+  $('#instalar').classList.toggle('oculto', !estado || estado.local || !movil || instalada() || oculto);
+  $('#instalarP').textContent = T(esIOS ? 'instalarIOS' : 'instalarAndroid');
+}
+$('#instalarOk').onclick = () => { try { localStorage.setItem('portals:instalar-visto', '1'); } catch (e) {} pintarInstalar(); };
 async function refrescar() {
   let r;
   try { r = await fetch('/api/estado', { cache: 'no-store' }); } catch (e) { fallos++; pintarEstado(); return; }
+  quitarSplash();
   if (r.status === 401) { mostrarEmparejar(); return; }
   if (!r.ok) return;
   fallos = 0;
@@ -436,7 +496,7 @@ async function refrescar() {
     if (d.idioma && !guardado) { lang = d.idioma; aplicarIdioma(); }
   }
   if (d.local) caducaAt = Date.now() + d.caduca * 1000;
-  pintar();
+  pintar(); pintarInstalar();
 }
 function pintarEstado() {
   if (!estado) return;
@@ -475,9 +535,9 @@ $$('[role=tab]').forEach(b => b.addEventListener('click', () => elegirTab(b.data
 const sel = new Set(); let seleccionando = false;
 function vista(nombre, src, p) {
   const e = ext(nombre);
-  if (IMG.includes(e)) { const i = el('img', { loading: 'lazy', src, alt: '', decoding: 'async' }); i.onerror = () => { i.remove(); p.append(svgUse('i-doc', 'tipo'), el('span', { class: 'ext' }, e.toUpperCase())); }; p.append(i); }
+  if (IMG.includes(e)) { const i = el('img', { loading: 'lazy', src, alt: '', decoding: 'async' }); i.onerror = () => { i.remove(); p.prepend(iconoArchivo(nombre, 64)); }; p.append(i); }
   else if (VID.includes(e)) { p.append(el('video', { src: src + '#t=0.1', preload: 'metadata', muted: true, playsInline: true }), el('span', { class: 'play' }, svgUse('i-play'))); }
-  else p.append(svgUse(icono(nombre), 'tipo'), el('span', { class: 'ext' }, e.toUpperCase()));
+  else p.append(iconoArchivo(nombre, 64));
   return p;
 }
 function pintarArchivos(lista) {
@@ -527,7 +587,7 @@ function pintarCompartida(raiz) {
       el('div', { class: 'nom' }, e.nombre), el('div', { class: 'meta' }, e.dir ? T('carpeta') : fmt(e.tam) + ' · ' + TXT[lang].hace(Date.now() / 1000 - e.t)));
     const bajar = e.dir ? el('button', { type: 'button', class: 'btn icono', 'aria-label': T('descargar') + ' ' + e.nombre, onclick: () => descargarZip('compartida', [e.nombre], rutaC) }, svgUse('i-bajar'))
       : el('a', { class: 'btn icono', href: '/c/' + ruta.split('/').map(enc).join('/'), download: e.nombre, 'aria-label': T('descargar') + ' ' + e.nombre }, svgUse('i-bajar'));
-    c.append(el('div', { class: 'fila' }, casilla, el('span', { class: 'ic' }, svgUse(e.dir ? 'i-carpeta' : icono(e.nombre))), info, bajar));
+    c.append(el('div', { class: 'fila' }, casilla, el('span', { class: 'ic', style: e.dir ? '' : 'background:none' }, e.dir ? svgUse('i-carpeta') : iconoArchivo(e.nombre, 34)), info, bajar));
   }
   pintarSelC();
 }

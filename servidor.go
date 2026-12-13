@@ -26,7 +26,7 @@ func rutas() http.Handler {
 
 	// Sin protección: página, fuentes, icono, ping y emparejar.
 	m.HandleFunc("GET /{$}", paginaPrincipal)
-	for _, f := range []string{"geist.woff2", "geist-mono.woff2", "icono.png"} {
+	for _, f := range []string{"geist.woff2", "geist-mono.woff2", "icono.png", "icono-192.png", "icono-512.png", "icono-maskable.png"} {
 		f := f
 		m.HandleFunc("GET /"+f, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "public, max-age=604800")
@@ -35,6 +35,10 @@ func rutas() http.Handler {
 	}
 	m.HandleFunc("GET /apple-touch-icon.png", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, estaticos, "icono.png") })
 	m.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, estaticos, "icono.png") })
+	m.HandleFunc("GET /manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/manifest+json")
+		w.Write([]byte(`{"name":"Portals","short_name":"Portals","description":"Pasa archivos entre tus dispositivos","start_url":"/","scope":"/","display":"standalone","background_color":"#0A0C16","theme_color":"#0A0C16","icons":[{"src":"/icono-192.png","sizes":"192x192","type":"image/png"},{"src":"/icono-512.png","sizes":"512x512","type":"image/png"},{"src":"/icono-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}`))
+	})
 	m.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("portals")) })
 	m.HandleFunc("POST /api/emparejar", apiEmparejar)
 
@@ -147,7 +151,7 @@ func paginaPrincipal(w http.ResponseWriter, r *http.Request) {
 	b, _ := web.ReadFile("web/index.html")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'")
 	w.Write(b)
 }
 

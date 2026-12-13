@@ -54,11 +54,11 @@ h1{font-size:clamp(48px,8vw,88px);line-height:.98;font-weight:600;letter-spacing
 .halo{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(108,92,231,.28),transparent);animation:respira 5s ease-in-out infinite}
 .escena svg.logo{width:62%;height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.45))}
 .chip{position:absolute;display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:flota 6s ease-in-out infinite}
-.chip i{width:22px;height:22px;border-radius:6px;display:block}
+.chip{gap:10px;padding:9px 14px 9px 10px}.chip .doc{display:block;flex-shrink:0}
 .chip span{font-family:var(--mono);font-size:11px;color:var(--sub)}
-.c1{top:9%;left:0}.c1 i{background:linear-gradient(135deg,#22D3EE,#6C5CE7)}
-.c2{bottom:12%;right:0;animation-delay:-2s}.c2 i{background:#251E52;border:1px solid #6C5CE7}
-.c3{bottom:2%;left:8%;animation-delay:-4s}.c3 i{background:#1D2A4A}
+.c1{top:9%;left:0}
+.c2{bottom:12%;right:0;animation-delay:-2s}
+.c3{bottom:2%;left:8%;animation-delay:-4s}
 .logo .viaje{transform-box:fill-box;animation:viaje 1.8s cubic-bezier(.6,0,.3,1) infinite}
 .logo .anillo{animation:pulso 1.8s ease-in-out infinite}
 @keyframes viaje{0%{transform:translateX(-24px);opacity:0}20%,70%{opacity:1}100%{transform:translateX(26px);opacity:0}}
@@ -92,15 +92,23 @@ h2{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.04em;font-we
 .lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
 .lista li{display:flex;gap:12px;font-size:16px}
 .lista li::before{content:"";flex-shrink:0;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-top:9px}
-.flujo{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.disp{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
-.disp b{display:block;width:64px;height:64px;border-radius:16px;border:1px solid var(--line);background:var(--surf2);position:relative}
-.disp b::after{content:"";position:absolute;inset:16px 22px;border:2px solid var(--sub);border-radius:6px}
-.disp.pc b{width:84px}.disp.pc b::after{inset:16px 18px 22px}
-.via{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px);position:relative;overflow:hidden;border-radius:2px}
-.via::after{content:"";position:absolute;top:0;left:-30%;width:30%;height:2px;background:linear-gradient(90deg,transparent,var(--cian),transparent);animation:corre 1.8s linear infinite}
-@keyframes corre{to{left:100%}}
-.flujo-pie{font-family:var(--mono);font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
+.red{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:22px 22px 18px}
+.red svg{display:block;width:100%;height:auto}
+.red .w1,.red .w2,.red .w3{animation:onda 2.4s ease-in-out infinite}
+.red .w2{animation-delay:.25s}.red .w3{animation-delay:.5s}
+@keyframes onda{0%,100%{opacity:.25}40%{opacity:1}}
+.red .flujo-linea{animation:corre 3.6s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes corre{from{stroke-dashoffset:70}to{stroke-dashoffset:-300}}
+.red .barra-m{animation:carga 3.6s ease-in-out infinite}
+.red .barra-o{animation:carga 3.6s ease-in-out infinite;transform-box:fill-box}
+@keyframes carga{0%{width:6px}80%,100%{width:50px}}
+.red .barra-o{animation-name:carga-o}@keyframes carga-o{0%{width:10px}80%,100%{width:126px}}
+.red .t1,.red .t2,.red .t3{animation:llega 3.6s ease-out infinite}
+.red .t2{animation-delay:1.2s}.red .t3{animation-delay:2.4s}
+@keyframes llega{0%,70%{opacity:.35}80%{opacity:1}100%{opacity:.35}}
+.red-pie{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;color:var(--sub);padding:0 18px}
+.pastilla{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);text-align:center}
+@media (max-width:560px){.red{padding:16px 12px 16px}.red-pie{padding:0 8px}.pastilla{order:3;margin:10px auto 0;font-size:11px}}
 details{border-top:1px solid var(--line);padding:18px 0}
 details:last-child{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;font-size:17px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
@@ -144,9 +152,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <div class="escena" aria-hidden="true">
       <div class="halo"></div>
       <svg class="logo" viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="#12162A"/><rect x="20" y="24" width="36" height="72" rx="18" fill="#6C5CE7"/><rect class="anillo" x="66" y="27" width="34" height="66" rx="17" fill="none" stroke="#22D3EE" stroke-width="6"/><rect class="viaje" x="51" y="57" width="18" height="6" rx="3" fill="#ECEEF7"/></svg>
-      <div class="chip c1"><i></i><div>IMG_2041.jpg<br><span>4,2 MB · ✓</span></div></div>
-      <div class="chip c2"><i></i><div>video_cumple.mov<br><span>1,9 GB · 41 MB/s</span></div></div>
-      <div class="chip c3"><i></i><div>factura.pdf<br><span>312 KB · ✓</span></div></div>
+      <div class="chip c1"><svg class="doc" viewBox="0 0 44 52" width="30" height="35" aria-hidden="true"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="#22D3EE" stroke-width="2"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="#22D3EE" stroke-width="2"/><circle cx="27" cy="19" r="3" fill="#22D3EE"/><path d="M12 31l6-7 5 5 4-4 6 6" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="36" width="28" height="10" rx="3" fill="#22D3EE"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="7.4" font-weight="600" fill="#0A0C16">JPG</text></svg><div>IMG_2041.jpg<br><span>4,2 MB · ✓</span></div></div>
+      <div class="chip c2"><svg class="doc" viewBox="0 0 44 52" width="30" height="35" aria-hidden="true"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="#6C5CE7" stroke-width="2"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="#6C5CE7" stroke-width="2"/><path d="M18 16.5l10 6.5-10 6.5z" fill="#6C5CE7"/><rect x="8" y="36" width="28" height="10" rx="3" fill="#6C5CE7"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="7.4" font-weight="600" fill="#FFFFFF">MOV</text></svg><div>video_cumple.mov<br><span>1,9 GB · 41 MB/s</span></div></div>
+      <div class="chip c3"><svg class="doc" viewBox="0 0 44 52" width="30" height="35" aria-hidden="true"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="#ECEEF7" stroke-width="2"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="#ECEEF7" stroke-width="2"/><path d="M14 18h16M14 23h16M14 28h10" stroke="#ECEEF7" stroke-width="2.2" stroke-linecap="round"/><rect x="8" y="36" width="28" height="10" rx="3" fill="#ECEEF7"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, ui-monospace, monospace" font-size="7.4" font-weight="600" fill="#0A0C16">PDF</text></svg><div>factura.pdf<br><span>312 KB · ✓</span></div></div>
     </div>
   </div>
 
@@ -187,12 +195,29 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         </ul>
       </div>
       <div class="revela">
-        <div class="flujo" aria-hidden="true">
-          <div class="disp"><b></b><span data-t="movil"></span></div>
-          <div class="via"></div>
-          <div class="disp pc"><b></b><span data-t="ordenador"></span></div>
+        <div class="red">
+          <svg id="redSvg" viewBox="0 0 560 270" role="img" aria-labelledby="redPie">
+            <defs><linearGradient id="trazo" x1="0" x2="1"><stop offset="0" stop-color="#6C5CE7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+            <g class="nube" transform="translate(452 22)"><path d="M14 40h44a14 14 0 0 0 0-28 20 20 0 0 0-38-4A16 16 0 0 0 14 40z" fill="none" stroke="#3A4160" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 46L66 2" stroke="#3A4160" stroke-width="2.5" stroke-linecap="round"/></g>
+            <g class="wifi" transform="translate(255 22)" fill="none" stroke="#22D3EE" stroke-width="5" stroke-linecap="round"><path class="w3" d="M-34 0a48 48 0 0 1 68 0"/><path class="w2" d="M-22 12a31 31 0 0 1 44 0"/><path class="w1" d="M-10 24a14 14 0 0 1 20 0"/><circle cx="0" cy="34" r="4.5" fill="#22D3EE" stroke="none"/></g>
+            <path id="arco" d="M122 160 C 200 70, 320 70, 398 160" fill="none"/>
+            <path d="M122 160 C 200 70, 320 70, 398 160" fill="none" stroke="#232842" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+            <path class="flujo-linea" d="M122 160 C 200 70, 320 70, 398 160" fill="none" stroke="url(#trazo)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="70 300"/>
+            <rect x="48" y="104" width="74" height="138" rx="16" fill="#12162A" stroke="#2A3150" stroke-width="2.5"/>
+            <rect x="74" y="112" width="22" height="5" rx="2.5" fill="#232842"/>
+            <g transform="translate(65 146) scale(0.33)"><rect width="120" height="120" rx="30" fill="#12162A"/><rect x="20" y="24" width="36" height="72" rx="18" fill="#6C5CE7"/><rect x="66" y="27" width="34" height="66" rx="17" fill="none" stroke="#22D3EE" stroke-width="7"/></g>
+            <rect x="60" y="200" width="50" height="5" rx="2.5" fill="#232842"/><rect class="barra-m" x="60" y="200" width="20" height="5" rx="2.5" fill="#6C5CE7"/>
+            <rect x="398" y="110" width="150" height="98" rx="10" fill="#12162A" stroke="#2A3150" stroke-width="2.5"/>
+            <path d="M384 214h178l-10 14H394z" fill="#181D35" stroke="#2A3150" stroke-width="2.5" stroke-linejoin="round"/>
+            <g transform="translate(410 124) scale(0.27)"><rect width="120" height="120" rx="30" fill="#12162A"/><rect x="20" y="24" width="36" height="72" rx="18" fill="#6C5CE7"/><rect x="66" y="27" width="34" height="66" rx="17" fill="none" stroke="#22D3EE" stroke-width="7"/></g>
+            <rect class="t1" x="452" y="126" width="26" height="26" rx="5" fill="#1D2A4A"/><rect class="t2" x="482" y="126" width="26" height="26" rx="5" fill="#251E52"/><rect class="t3" x="512" y="126" width="26" height="26" rx="5" fill="#181D35" stroke="#ECEEF7" stroke-opacity=".5"/>
+            <rect x="410" y="176" width="126" height="5" rx="2.5" fill="#232842"/><rect class="barra-o" x="410" y="176" width="40" height="5" rx="2.5" fill="#22D3EE"/>
+            <g opacity="0"><g transform="translate(-16.5 -19.5) scale(.75)"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="#22D3EE" stroke-width="2.4"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="#22D3EE" stroke-width="2.4"/><circle cx="27" cy="19" r="3" fill="#22D3EE"/><path d="M12 31l6-7 5 5 4-4 6 6" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="36" width="28" height="10" rx="3" fill="#22D3EE"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7.4" font-weight="600" fill="#0A0C16">JPG</text></g><animateMotion dur="3.6s" begin="0s" repeatCount="indefinite" rotate="0" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1"><mpath href="#arco"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.14;.84;1" dur="3.6s" begin="0s" repeatCount="indefinite"/></g>
+            <g opacity="0"><g transform="translate(-16.5 -19.5) scale(.75)"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="#6C5CE7" stroke-width="2.4"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="#6C5CE7" stroke-width="2.4"/><path d="M18 16.5l10 6.5-10 6.5z" fill="#6C5CE7"/><rect x="8" y="36" width="28" height="10" rx="3" fill="#6C5CE7"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7.4" font-weight="600" fill="#FFFFFF">MOV</text></g><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" rotate="0" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1"><mpath href="#arco"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.14;.84;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></g>
+            <g opacity="0"><g transform="translate(-16.5 -19.5) scale(.75)"><path d="M8 2h20l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#181D35" stroke="#ECEEF7" stroke-width="2.4"/><path d="M28 2v8a4 4 0 0 0 4 4h8" fill="none" stroke="#ECEEF7" stroke-width="2.4"/><path d="M14 18h16M14 23h16M14 28h10" stroke="#ECEEF7" stroke-width="2.2" stroke-linecap="round"/><rect x="8" y="36" width="28" height="10" rx="3" fill="#ECEEF7"/><text x="22" y="43.4" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7.4" font-weight="600" fill="#0A0C16">PDF</text></g><animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" rotate="0" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .25 1"><mpath href="#arco"/></animateMotion><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.14;.84;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></g>
+          </svg>
+          <div class="red-pie"><span data-t="movil"></span><span class="pastilla"><span class="punto"></span><span id="redPie" data-t="flujoPie"></span></span><span data-t="ordenador"></span></div>
         </div>
-        <p class="flujo-pie" data-t="flujoPie"></p>
       </div>
     </div>
   </section>
@@ -241,7 +266,7 @@ const TXT = {
     funcTit: 'Funciones', funcH: 'Todo lo que necesitas para mover archivos, y nada más.',
     f1: 'Rápido de verdad', f1d: 'Va directo por tu red, sin subir nada a internet. Sin límite de tamaño ni compresión.',
     f2: 'Envíos que se reanudan', f2d: 'Si se corta la Wi‑Fi o se bloquea el móvil, continúa donde se quedó.',
-    f3: 'Sin instalar nada en el móvil', f3d: 'iPhone, Android, tablets u otros ordenadores: basta un navegador. Añádelo a la pantalla de inicio.',
+    f3: 'Como una app en tu móvil', f3d: 'Sin tiendas ni descargas: añádelo a la pantalla de inicio desde el navegador. Funciona en iPhone, Android, tablets y otros ordenadores.',
     f4: 'Carpeta compartida', f4d: 'Elige una carpeta del ordenador para verla y descargarla desde tus dispositivos.',
     f5: 'Portapapeles compartido', f5d: 'Pega un texto o un enlace en un dispositivo y cópialo en otro.',
     f6: 'Avisos al recibir', f6d: 'El ordenador te avisa cuando llega algo o se conecta un dispositivo nuevo.',
@@ -250,8 +275,8 @@ const TXT = {
     v2: 'Cada QR vale una sola vez y caduca a los 5 minutos.',
     v3: 'Cada dispositivo tiene su propia llave y puedes olvidarlo cuando quieras.',
     v4: 'Cifrado opcional para Wi‑Fi públicas. Código abierto: puedes revisarlo.',
-    movil: 'Móvil', ordenador: 'Ordenador', flujoPie: 'tu Wi‑Fi · sin internet',
-    faqTit: 'Preguntas', faqH: 'Lo que suele preguntarse.',
+    movil: 'Móvil', ordenador: 'Ordenador', flujoPie: 'Tu Wi‑Fi · nada sale a internet',
+    faqTit: 'Preguntas', faqH: 'Tenemos respuesta a tus dudas.',
     q1: 'Windows dice “Windows protegió su PC”. ¿Es seguro?', a1: 'Sale porque Portals es nuevo y no tiene firma de pago. Pulsa “Más información” y luego “Ejecutar de todas formas”. Solo pasa la primera vez en cada ordenador. El código está en GitHub para quien quiera revisarlo.',
     q2: '¿Necesito internet?', a2: 'No. Basta con que el móvil y el ordenador estén en la misma red. Incluso sirve el punto de acceso del móvil con los datos apagados.',
     q3: '¿Hay que tener el ordenador encendido?', a3: 'Sí: Portals pasa los archivos directamente entre tus dispositivos, sin guardarlos en ningún servidor, así que el ordenador tiene que estar encendido con Portals abierto. Puedes hacer que arranque solo con Windows.',
@@ -271,7 +296,7 @@ const TXT = {
     funcTit: 'Features', funcH: 'Everything you need to move files, and nothing more.',
     f1: 'Really fast', f1d: 'It goes straight across your network, never through the internet. No size limits, no compression.',
     f2: 'Resumable transfers', f2d: 'If the Wi‑Fi drops or your phone locks, it picks up where it left off.',
-    f3: 'Nothing to install on the phone', f3d: 'iPhone, Android, tablets or other computers: a browser is enough. Add it to your home screen.',
+    f3: 'Like an app on your phone', f3d: 'No app stores, no downloads: add it to your home screen from the browser. Works on iPhone, Android, tablets and other computers.',
     f4: 'Shared folder', f4d: 'Pick a folder on your computer to browse and download from your devices.',
     f5: 'Shared clipboard', f5d: 'Paste some text or a link on one device and copy it on another.',
     f6: 'Notifications', f6d: 'Your computer tells you when something arrives or a new device connects.',
@@ -280,8 +305,8 @@ const TXT = {
     v2: 'Each QR code works once and expires after 5 minutes.',
     v3: 'Each device has its own key, and you can forget it anytime.',
     v4: 'Optional encryption for public Wi‑Fi. Open source: anyone can review it.',
-    movil: 'Phone', ordenador: 'Computer', flujoPie: 'your Wi‑Fi · no internet',
-    faqTit: 'Questions', faqH: 'What people usually ask.',
+    movil: 'Phone', ordenador: 'Computer', flujoPie: 'Your Wi‑Fi · nothing goes online',
+    faqTit: 'Questions', faqH: 'We’ve got answers to your questions.',
     q1: 'Windows says “Windows protected your PC”. Is it safe?', a1: 'It appears because Portals is new and doesn’t have a paid signature. Click “More info” and then “Run anyway”. It only happens the first time on each computer. The code is on GitHub for anyone to review.',
     q2: 'Do I need internet?', a2: 'No. Your phone and computer just need to be on the same network. Even your phone’s hotspot with mobile data off works.',
     q3: 'Does the computer need to be on?', a3: 'Yes: Portals moves files directly between your devices without storing them on any server, so the computer must be on with Portals open. You can make it start with Windows.',
@@ -303,6 +328,7 @@ function aplicar() {
 }
 document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.idioma; try { localStorage.setItem('portals:idioma', lang); } catch (e) {} aplicar(); }));
 aplicar();
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const r = document.getElementById('redSvg'); r && r.pauseAnimations && r.pauseAnimations(); }
 const obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); } }), { threshold: .15 }) : null;
 document.querySelectorAll('.revela').forEach((e, i) => { e.style.transitionDelay = (i % 3) * 80 + 'ms'; obs ? obs.observe(e) : e.classList.add('visto'); });
 </script>
