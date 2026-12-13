@@ -40,6 +40,16 @@ var (
 	pRegisterWindowMessageW   = user32.NewProc("RegisterWindowMessageW")
 	pSetMenuDefaultItem       = user32.NewProc("SetMenuDefaultItem")
 	pShellNotifyIconW         = shell32.NewProc("Shell_NotifyIconW")
+	pShellExecuteW            = shell32.NewProc("ShellExecuteW")
+	pSHBrowseForFolderW       = shell32.NewProc("SHBrowseForFolderW")
+	pSHGetPathFromIDListW     = shell32.NewProc("SHGetPathFromIDListW")
+	pSetWindowPos             = user32.NewProc("SetWindowPos")
+	pSendMessageW             = user32.NewProc("SendMessageW")
+	pAllowSetForegroundWindow = user32.NewProc("AllowSetForegroundWindow")
+	ole32                     = syscall.NewLazyDLL("ole32.dll")
+	pCoInitializeEx           = ole32.NewProc("CoInitializeEx")
+	pCoUninitialize           = ole32.NewProc("CoUninitialize")
+	pCoTaskMemFree            = ole32.NewProc("CoTaskMemFree")
 	pGetModuleHandleW         = kernel32.NewProc("GetModuleHandleW")
 	pGetUserDefaultUILanguage = kernel32.NewProc("GetUserDefaultUILanguage")
 )
@@ -134,15 +144,17 @@ func ocultar(c *exec.Cmd) {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
 }
 
+// abrir muestra una carpeta en el Explorador o abre un enlace en el navegador.
 func abrir(destino string) {
-	var c *exec.Cmd
-	if strings.HasPrefix(destino, "http") {
-		c = exec.Command("rundll32", "url.dll,FileProtocolHandler", destino)
-	} else {
-		c = exec.Command("explorer", destino)
+	pAllowSetForegroundWindow.Call(^uintptr(0)) // ASFW_ANY: que la ventana nueva pueda ponerse delante
+	r, _, _ := pShellExecuteW.Call(0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(destino))), 0, 0, 1) // SW_SHOWNORMAL
+	if r <= 32 { // si falla, como último recurso
+		if strings.HasPrefix(destino, "http") {
+			exec.Command("rundll32", "url.dll,FileProtocolHandler", destino).Start()
+		} else {
+			exec.Command("explorer", destino).Start()
+		}
 	}
-	ocultar(c)
-	c.Start()
 }
 
 func idiomaSistema() string {
@@ -350,17 +362,57 @@ func fijarInicio(activar bool) error {
 
 // ------------------------------------------------------------------ selector de carpetas
 
+type browseInfo struct {
+	HwndOwner      uintptr
+	PidlRoot       uintptr
+	PszDisplayName *uint16
+	LpszTitle      *uint16
+	UlFlags        uint32
+	Lpfn           uintptr
+	LParam         uintptr
+	IImage         int32
+}
+
+var (
+	carpetaInicial string
+	selectorMu     sync.Mutex
+	callbackCarpeta = syscall.NewCallback(func(hwnd, msg, lparam, data uintptr) uintptr {
+		if msg == 1 { // BFFM_INITIALIZED: delante de todo y en la carpeta actual
+			pSetWindowPos.Call(hwnd, ^uintptr(0), 0, 0, 0, 0, 0x1|0x2|0x40) // HWND_TOPMOST, NOSIZE|NOMOVE|SHOWWINDOW
+			pSetForegroundWindow.Call(hwnd)
+			if carpetaInicial != "" {
+				pSendMessageW.Call(hwnd, 0x400+103, 1, uintptr(unsafe.Pointer(u16(carpetaInicial)))) // BFFM_SETSELECTIONW
+			}
+		}
+		return 0
+	})
+)
+
+// elegirCarpeta abre el selector de carpetas de Windows. Devuelve "" si se cancela.
 func elegirCarpeta(titulo string) (string, error) {
-	script := `Add-Type -AssemblyName System.Windows.Forms; ` +
-		`$o = New-Object System.Windows.Forms.Form -Property @{TopMost=$true; ShowInTaskbar=$false}; ` +
-		`$f = New-Object System.Windows.Forms.FolderBrowserDialog; $f.Description = $env:PORTALS_TITULO; $f.ShowNewFolderButton = $true; ` +
-		`if ($f.ShowDialog($o) -eq 'OK') { [Console]::OutputEncoding = [Text.Encoding]::UTF8; [Console]::Write($f.SelectedPath) }`
-	c := exec.Command("powershell", "-NoProfile", "-STA", "-NonInteractive", "-Command", script)
-	c.Env = append(os.Environ(), "PORTALS_TITULO="+titulo)
-	ocultar(c)
-	out, err := c.Output()
-	if err != nil {
-		return "", err
+	selectorMu.Lock()
+	defer selectorMu.Unlock()
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	pCoInitializeEx.Call(0, 0x2) // COINIT_APARTMENTTHREADED
+	defer pCoUninitialize.Call()
+
+	carpetaInicial = carpetaRecibidos()
+	nombre := make([]uint16, 260)
+	bi := browseInfo{
+		PszDisplayName: &nombre[0],
+		LpszTitle:      u16(titulo),
+		UlFlags:        0x1 | 0x10 | 0x40, // solo carpetas | cuadro de texto | estilo nuevo (con "Crear carpeta")
+		Lpfn:           callbackCarpeta,
 	}
-	return strings.TrimSpace(string(out)), nil
+	pidl, _, _ := pSHBrowseForFolderW.Call(uintptr(unsafe.Pointer(&bi)))
+	if pidl == 0 {
+		return "", nil // cancelado
+	}
+	defer pCoTaskMemFree.Call(pidl)
+	ruta := make([]uint16, 32768)
+	if r, _, _ := pSHGetPathFromIDListW.Call(pidl, uintptr(unsafe.Pointer(&ruta[0]))); r == 0 {
+		return "", errors.New("carpeta no válida")
+	}
+	return syscall.UTF16ToString(ruta), nil
 }

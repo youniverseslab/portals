@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" href="/icono.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icono.png?v=3.1.3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3.1.3">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -357,7 +357,7 @@ const TXT = {
     cifrado: 'Conexión cifrada (HTTPS)', cifradoD: 'Para Wi‑Fi públicas (hoteles, cafeterías). Cada dispositivo verá un aviso de seguridad la primera vez: es normal, pulsa “Continuar”.',
     carpetaRec: 'Carpeta de recibidos', cambiar: 'Cambiar…', abrir: 'Abrir', guardar: 'Guardar', elegir: 'Elegir carpeta…', dejarCompartir: 'Dejar de compartir',
     compartidaD: 'Opcional. Tus dispositivos podrán ver y descargar lo que haya en ella (solo lectura).', ninguna: 'Ninguna', escribeRuta: 'No hay selector de carpetas en este sistema: escribe la ruta completa.',
-    rutaMal: 'Esa carpeta no existe o no se puede usar.', salir: 'Salir de Portals', salirSeguro: '¿Cerrar Portals? Tus dispositivos no podrán enviar nada hasta que lo vuelvas a abrir.', cerrado: 'Portals se ha cerrado.',
+    rutaMal: 'Esa carpeta no existe o no se puede usar.', selectorAbierto: 'Elige la carpeta en la ventana que se ha abierto.', salir: 'Salir de Portals', salirSeguro: '¿Cerrar Portals? Tus dispositivos no podrán enviar nada hasta que lo vuelvas a abrir.', cerrado: 'Portals se ha cerrado.',
         hace: s => s < 60 ? 'ahora' : s < 3600 ? `hace ${Math.floor(s / 60)} min` : s < 86400 ? `hace ${Math.floor(s / 3600)} h` : `hace ${Math.floor(s / 86400)} d`,
   },
   en: {
@@ -380,7 +380,7 @@ const TXT = {
     cifrado: 'Encrypted connection (HTTPS)', cifradoD: 'For public Wi‑Fi (hotels, cafés). Each device will show a security warning the first time: that’s expected, tap “Continue”.',
     carpetaRec: 'Received folder', cambiar: 'Change…', abrir: 'Open', guardar: 'Save', elegir: 'Choose folder…', dejarCompartir: 'Stop sharing',
     compartidaD: 'Optional. Your devices can browse and download what’s in it (read‑only).', ninguna: 'None', escribeRuta: 'No folder picker on this system: type the full path.',
-    rutaMal: 'That folder doesn’t exist or can’t be used.', salir: 'Quit Portals', salirSeguro: 'Quit Portals? Your devices won’t be able to send anything until you open it again.', cerrado: 'Portals has been closed.',
+    rutaMal: 'That folder doesn’t exist or can’t be used.', selectorAbierto: 'Choose the folder in the window that just opened.', salir: 'Quit Portals', salirSeguro: 'Quit Portals? Your devices won’t be able to send anything until you open it again.', cerrado: 'Portals has been closed.',
         hace: s => s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`,
   }
 };
@@ -724,7 +724,8 @@ $$('.interruptor').forEach(b => b.addEventListener('click', async () => {
 }));
 $$('[data-carpeta]').forEach(b => b.addEventListener('click', async () => {
   const cual = b.dataset.carpeta, accion = b.dataset.accion;
-  const r = await post('/api/carpeta', { cual, accion });
+  if (accion === 'elegir') { aviso(T('selectorAbierto')); $$('[data-accion=elegir]').forEach(x => x.disabled = true); }
+  const r = await post('/api/carpeta', { cual, accion }).finally(() => $$('[data-accion=elegir]').forEach(x => x.disabled = false));
   if (r.status === 501) { const m = $(`[data-manual=${cual}]`); m.classList.remove('oculto'); aviso(T('escribeRuta')); m.querySelector('input').focus(); return; }
   if (!r.ok) aviso(T('rutaMal'));
   ultimaFirma = ''; refrescar(); if (cual === 'compartida' && tab === 'compartida') cargarCompartida('');
