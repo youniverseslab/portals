@@ -1,8 +1,8 @@
 # Portals
 
-**Abre un portal entre tus dispositivos.** Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, por tu Wi‑Fi. Sin cables, sin nube y sin cuentas. Gratis.
+**Abre un portal entre tus dispositivos.** Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, incluso sin Wi‑Fi ni internet. Sin cables, sin nube y sin cuentas. Gratis.
 
-*Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, over your Wi‑Fi. No cables, no cloud, no accounts. Free.*
+*Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, even without Wi‑Fi or internet. No cables, no cloud, no accounts. Free.*
 
 👉 **https://youniversesvideo.github.io/portals/**
 
@@ -43,7 +43,7 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 
 ## Preguntas frecuentes
 
-**¿Necesita internet?** No. Basta con que el móvil y el ordenador estén en la misma red. También sirve el punto de acceso del móvil con los datos apagados.
+**¿Necesita internet o Wi‑Fi?** Ninguno de los dos. Basta con que el móvil y el ordenador estén conectados entre sí: por tu Wi‑Fi, o conectando el ordenador al punto de acceso del móvil. Los archivos no salen a internet, así que no gastan datos.
 
 **¿Tiene que estar encendido el ordenador?** Sí. Portals no guarda nada en ningún servidor, así que el ordenador tiene que estar encendido y con Portals abierto.
 

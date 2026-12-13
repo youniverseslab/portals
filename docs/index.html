@@ -137,6 +137,7 @@ footer a{text-decoration:none}.enlaces-pie{display:flex;gap:20px}footer a:hover{
     <nav>
       <a class="enl" href="#como" data-t="navComo"></a>
       <a class="enl" href="#funciones" data-t="navFunciones"></a>
+      <a class="enl" href="#donde" data-t="navDonde"></a>
       <a class="enl" href="https://github.com/youniversesvideo/portals">GitHub</a>
       <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-idioma="es">ES</button><button type="button" data-idioma="en">EN</button></div>
     </nav>
@@ -185,6 +186,18 @@ footer a{text-decoration:none}.enlaces-pie{display:flex;gap:20px}footer a:hover{
         <div class="func revela"><div class="cab-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><h3 data-t="f4"></h3></div><p data-t="f4d"></p></div>
         <div class="func revela"><div class="cab-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg><h3 data-t="f5"></h3></div><p data-t="f5d"></p></div>
         <div class="func revela"><div class="cab-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><h3 data-t="f6"></h3></div><p data-t="f6d"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="donde">
+    <div class="envoltura">
+      <p class="tit" data-t="dondeTit"></p>
+      <h2 class="revela" data-t="dondeH"></h2>
+      <div class="rejilla">
+        <div class="func revela"><div class="cab-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><h3 data-t="d1"></h3></div><p data-t="d1d"></p></div>
+        <div class="func revela"><div class="cab-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 8.5a6 6 0 0 0 0 7M20.5 8.5a6 6 0 0 1 0 7"/></svg><h3 data-t="d2"></h3></div><p data-t="d2d"></p></div>
+        <div class="func revela"><div class="cab-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3 data-t="d3"></h3></div><p data-t="d3d"></p></div>
       </div>
     </div>
   </section>
@@ -258,8 +271,8 @@ footer a{text-decoration:none}.enlaces-pie{display:flex;gap:20px}footer a:hover{
 <script>
 const TXT = {
   es: {
-    navComo: 'Cómo funciona', navFunciones: 'Funciones', etiqueta: 'Gratis · Sin límites · Windows, Mac y Linux', mas: 'Y más',
-    lema: 'Abre un portal entre tus dispositivos. Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, por tu Wi‑Fi. Sin cables, sin nube y sin cuentas.',
+    navComo: 'Cómo funciona', navFunciones: 'Funciones', navDonde: 'Sin Wi‑Fi', etiqueta: 'Gratis · Sin límites · Windows, Mac y Linux', mas: 'Y más',
+    lema: 'Abre un portal entre tus dispositivos. Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, incluso sin Wi‑Fi ni internet. Sin cables, sin nube y sin cuentas.',
     bajarWin: 'Descargar para Windows', bajarOtros: 'Mac y Linux', todasVersiones: 'Todas las versiones',
     nota: 'En el móvil no hay que instalar nada: se usa desde el navegador.',
     comoTit: 'Cómo funciona', comoH: 'Tres pasos. El primero, solo una vez.',
@@ -273,6 +286,10 @@ const TXT = {
     f4: 'Carpeta compartida', f4d: 'Elige una carpeta del ordenador para verla y descargarla desde tus dispositivos.',
     f5: 'Portapapeles compartido', f5d: 'Pega un texto o un enlace en un dispositivo y cópialo en otro.',
     f6: 'Avisos al recibir', f6d: 'El ordenador te avisa cuando llega algo o se conecta un dispositivo nuevo.',
+    dondeTit: 'En cualquier sitio', dondeH: '¿Sin Wi‑Fi? Funciona igual.',
+    d1: 'Con tu Wi‑Fi', d1d: 'En casa o en la oficina: el móvil y el ordenador en la misma red, y listo.',
+    d2: 'Con el punto de acceso del móvil', d2d: 'De viaje, en el coche o en el campo: conecta el ordenador al punto de acceso de tu móvil. No gasta datos, porque los archivos no salen a internet.',
+    d3: 'Con internet caído', d3d: 'Portals no necesita internet en ningún momento. Mientras los dispositivos estén conectados entre sí, funciona.',
     privTit: 'Privacidad', privH: 'Tus archivos no salen de tu red.',
     v1: 'Sin servidores, sin cuentas y sin nube: nada pasa por internet.',
     v2: 'Cada QR vale una sola vez y caduca a los 5 minutos.',
@@ -281,15 +298,15 @@ const TXT = {
     movil: 'Móvil', ordenador: 'Ordenador', flujoPie: 'Tu Red · Nada sale fuera',
     faqTit: 'Preguntas', faqH: 'Tenemos respuesta a tus dudas.',
     q1: 'Windows dice “Windows protegió su PC”. ¿Es seguro?', a1: 'Sale porque Portals es nuevo y no tiene firma de pago. Pulsa “Más información” y luego “Ejecutar de todas formas”. Solo pasa la primera vez en cada ordenador. El código está en GitHub para quien quiera revisarlo.',
-    q2: '¿Necesito internet?', a2: 'No. Basta con que el móvil y el ordenador estén en la misma red. Incluso sirve el punto de acceso del móvil con los datos apagados.',
+    q2: '¿Necesito internet o Wi‑Fi?', a2: 'Ninguno de los dos. Basta con que el móvil y el ordenador estén conectados entre sí: por tu Wi‑Fi, o conectando el ordenador al punto de acceso del móvil. Los archivos no salen a internet, así que no gastan datos.',
     q3: '¿Hay que tener el ordenador encendido?', a3: 'Sí: Portals pasa los archivos directamente entre tus dispositivos, sin guardarlos en ningún servidor, así que el ordenador tiene que estar encendido con Portals abierto. Puedes hacer que arranque solo con Windows.',
     q4: '¿Puedo usarlo con varios móviles u ordenadores?', a4: 'Sí. Conecta todos los que quieras escaneando el QR. Para recibir en otro ordenador, abre Portals también allí.',
     q5: '¿Cuánto cuesta?', a5: 'Nada. Es gratis, sin anuncios y sin versiones de pago.',
     cierreH: 'Abre tu primer portal.', codigo: 'Código fuente', legal: 'Privacidad y términos',
   },
   en: {
-    navComo: 'How it works', navFunciones: 'Features', etiqueta: 'Free · No limits · Windows, Mac and Linux', mas: 'And more',
-    lema: 'Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, over your Wi‑Fi. No cables, no cloud, no accounts.',
+    navComo: 'How it works', navFunciones: 'Features', navDonde: 'No Wi‑Fi', etiqueta: 'Free · No limits · Windows, Mac and Linux', mas: 'And more',
+    lema: 'Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, even without Wi‑Fi or internet. No cables, no cloud, no accounts.',
     bajarWin: 'Download for Windows', bajarOtros: 'Mac and Linux', todasVersiones: 'All versions',
     nota: 'Nothing to install on your phone: it works in the browser.',
     comoTit: 'How it works', comoH: 'Three steps. The first one, just once.',
@@ -303,6 +320,10 @@ const TXT = {
     f4: 'Shared folder', f4d: 'Pick a folder on your computer to browse and download from your devices.',
     f5: 'Shared clipboard', f5d: 'Paste some text or a link on one device and copy it on another.',
     f6: 'Notifications', f6d: 'Your computer tells you when something arrives or a new device connects.',
+    dondeTit: 'Anywhere', dondeH: 'No Wi‑Fi? It still works.',
+    d1: 'With your Wi‑Fi', d1d: 'At home or at the office: phone and computer on the same network, and you’re set.',
+    d2: 'With your phone’s hotspot', d2d: 'On a trip, in the car or out in the countryside: connect the computer to your phone’s hotspot. It uses no data, because your files never go online.',
+    d3: 'With the internet down', d3d: 'Portals never needs the internet. As long as your devices are connected to each other, it works.',
     privTit: 'Privacy', privH: 'Your files never leave your network.',
     v1: 'No servers, no accounts, no cloud: nothing goes through the internet.',
     v2: 'Each QR code works once and expires after 5 minutes.',
@@ -311,7 +332,7 @@ const TXT = {
     movil: 'Phone', ordenador: 'Computer', flujoPie: 'Your Network · Nothing leaves',
     faqTit: 'Questions', faqH: 'We’ve got answers to your questions.',
     q1: 'Windows says “Windows protected your PC”. Is it safe?', a1: 'It appears because Portals is new and doesn’t have a paid signature. Click “More info” and then “Run anyway”. It only happens the first time on each computer. The code is on GitHub for anyone to review.',
-    q2: 'Do I need internet?', a2: 'No. Your phone and computer just need to be on the same network. Even your phone’s hotspot with mobile data off works.',
+    q2: 'Do I need internet or Wi‑Fi?', a2: 'Neither. Your phone and computer just need to be connected to each other: through your Wi‑Fi, or by connecting the computer to your phone’s hotspot. Files never go online, so they use no data.',
     q3: 'Does the computer need to be on?', a3: 'Yes: Portals moves files directly between your devices without storing them on any server, so the computer must be on with Portals open. You can make it start with Windows.',
     q4: 'Can I use it with several phones or computers?', a4: 'Yes. Connect as many as you like by scanning the QR code. To receive on another computer, open Portals there too.',
     q5: 'How much does it cost?', a5: 'Nothing. It’s free, with no ads and no paid versions.',
