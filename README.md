@@ -59,6 +59,8 @@ go build -trimpath -ldflags "-s -w" .
 
 Tipografías Geist y Geist Mono (SIL Open Font License).
 
+Más información en [Privacidad y términos](https://youniversesvideo.github.io/portals/legal.html).
+
 ---
 
 Portals forma parte de [YOUNIVERSES](https://youniversesvideo.github.io/).

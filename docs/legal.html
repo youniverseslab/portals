@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacidad y términos · Portals</title>
+<meta name="theme-color" content="#0A0C16">
+<link rel="icon" href="icono.png">
+<style>
+@font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0A0C16;--surf:#12162A;--surf2:#181D35;--ink:#ECEEF7;--sub:#9CA3BF;--cian:#22D3EE;--line:#232842;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:var(--cian)}
+:focus-visible{outline:2px solid var(--cian);outline-offset:3px;border-radius:8px}
+.envoltura{max-width:760px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;background:rgba(10,12,22,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.cab{display:flex;align-items:center;gap:16px;height:64px;max-width:1120px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
+.idioma{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:10px;padding:2px}
+.idioma button{border:0;background:transparent;color:var(--sub);font:inherit;font-size:12px;font-weight:600;padding:6px 9px;border-radius:8px;cursor:pointer;min-height:32px}
+.idioma button[aria-pressed=true]{background:var(--surf2);color:var(--ink)}
+main{padding-top:40px;padding-bottom:48px}
+.tit{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--cian);margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.08;letter-spacing:-.04em;font-weight:600;margin:0 0 10px}
+.fecha{color:var(--sub);font-size:14px;margin:0 0 32px}
+h2{font-size:21px;letter-spacing:-.02em;font-weight:600;margin:32px 0 8px;padding-top:24px;border-top:1px solid var(--line)}
+p,li{color:#C9CEE0;font-size:16px}
+ul{padding-left:20px}
+li{margin:6px 0}
+.resumen{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:8px}
+.resumen p{margin:0;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--sub);font-size:14px}
+footer .envoltura{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--sub);text-decoration:none}footer a:hover{color:var(--ink)}
+[data-idi]{display:none}
+html[lang=es] [data-idi=es],html[lang=en] [data-idi=en]{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="envoltura cab">
+    <a class="marca" href="./"><svg width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#12162A"/><rect x="20" y="24" width="36" height="72" rx="18" fill="#6C5CE7"/><rect x="66" y="27" width="34" height="66" rx="17" fill="none" stroke="#22D3EE" stroke-width="6"/><rect x="40" y="57" width="42" height="6" rx="3" fill="#ECEEF7"/></svg>Portals</a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-idioma="es">ES</button><button type="button" data-idioma="en">EN</button></div>
+  </div>
+</header>
+
+<main class="envoltura">
+
+<div data-idi="es">
+  <p class="tit">Legal</p>
+  <h1>Privacidad y términos</h1>
+  <p class="fecha">Última actualización: 13 de diciembre de 2026</p>
+  <div class="resumen"><p><strong>En resumen:</strong> Portals no recoge ningún dato tuyo. No hay cuentas, ni servidores propios, ni publicidad, ni estadísticas de uso. Tus archivos van directamente de un dispositivo a otro dentro de tu red.</p></div>
+
+  <h2>Qué hace Portals con tus datos</h2>
+  <ul>
+    <li><strong>Tus archivos</strong> viajan solo dentro de tu red, del dispositivo que los envía al ordenador donde está abierto Portals. No pasan por internet ni por ningún servidor de Portals, porque no existe ninguno.</li>
+    <li><strong>En tu ordenador</strong> se guardan los archivos recibidos, en la carpeta que elijas, y un archivo de configuración con tus ajustes y la lista de dispositivos conectados: su nombre, la fecha en que se conectaron y una huella cifrada de su llave, nunca la llave en sí. Si activas el cifrado, también se guarda allí un certificado propio.</li>
+    <li><strong>En tus dispositivos</strong>, el navegador guarda una cookie con la llave de ese dispositivo, para no tener que volver a escanear el QR, el idioma que elijas y, mientras dura un envío, una referencia para poder reanudarlo si se corta.</li>
+    <li><strong>El portapapeles compartido</strong> solo se guarda en la memoria del ordenador mientras Portals está abierto, y se borra al cerrarlo.</li>
+    <li>Portals <strong>no envía nada a internet</strong>: ni estadísticas, ni informes de errores, ni comprobaciones de actualizaciones.</li>
+  </ul>
+  <p>Puedes borrarlo todo en cualquier momento: olvida los dispositivos desde Portals, borra la carpeta de recibidos y elimina el programa con su archivo de configuración.</p>
+
+  <h2>Esta página web</h2>
+  <p>Esta web está alojada en GitHub Pages. No usa cookies, ni herramientas de análisis, ni contenido de terceros: las tipografías se sirven desde la propia web. Solo guarda en tu navegador el idioma que elijas. GitHub, como proveedor del alojamiento, puede registrar datos técnicos de las visitas, como la dirección IP, según su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>.</p>
+
+  <h2>Términos de uso</h2>
+  <ul>
+    <li>Portals es gratuito y se ofrece <strong>tal cual</strong>, sin garantías de ningún tipo. Se hace todo lo posible para que funcione bien y sea seguro, pero no se puede garantizar que no tenga errores.</li>
+    <li>Eres responsable de los archivos que envíes y de dónde lo uses. Úsalo en redes de confianza, como la de tu casa, o activa el cifrado en redes públicas.</li>
+    <li>No uses Portals para compartir contenido ilegal ni para acceder a dispositivos que no sean tuyos o para los que no tengas permiso.</li>
+    <li>Haz copia de seguridad de lo importante: Portals sirve para mover archivos, no para guardarlos.</li>
+    <li>Windows, Mac, iPhone, Android y el resto de marcas mencionadas pertenecen a sus dueños. Portals no está afiliado a ninguno de ellos.</li>
+  </ul>
+
+  <h2>Créditos</h2>
+  <p>Tipografías Geist y Geist Mono, de Vercel, bajo la licencia SIL Open Font License 1.1.</p>
+
+  <h2>Contacto</h2>
+  <p>Para dudas, sugerencias o fallos, abre una <a href="https://github.com/youniversesvideo/portals/issues">incidencia en GitHub</a>.</p>
+</div>
+
+<div data-idi="en">
+  <p class="tit">Legal</p>
+  <h1>Privacy and terms</h1>
+  <p class="fecha">Last updated: December 13, 2026</p>
+  <div class="resumen"><p><strong>In short:</strong> Portals doesn’t collect any of your data. There are no accounts, no servers of its own, no ads and no usage analytics. Your files go straight from one device to another within your network.</p></div>
+
+  <h2>What Portals does with your data</h2>
+  <ul>
+    <li><strong>Your files</strong> only travel within your network, from the sending device to the computer where Portals is open. They never go through the internet or any Portals server, because there isn’t one.</li>
+    <li><strong>On your computer</strong>, Portals stores the files you receive, in the folder you choose, and a settings file with your preferences and the list of connected devices: their name, when they connected and a hashed fingerprint of their key, never the key itself. If you turn on encryption, its own certificate is stored there too.</li>
+    <li><strong>On your devices</strong>, the browser keeps a cookie with that device’s key, so you don’t have to scan the QR code again, your language choice and, while a transfer is in progress, a reference to resume it if it’s interrupted.</li>
+    <li><strong>The shared clipboard</strong> is only kept in the computer’s memory while Portals is open, and is cleared when you close it.</li>
+    <li>Portals <strong>sends nothing to the internet</strong>: no analytics, no crash reports, no update checks.</li>
+  </ul>
+  <p>You can delete everything at any time: forget your devices in Portals, delete the received folder and remove the program along with its settings file.</p>
+
+  <h2>This website</h2>
+  <p>This website is hosted on GitHub Pages. It uses no cookies, no analytics and no third‑party content: the fonts are served from the site itself. It only stores your language choice in your browser. GitHub, as the hosting provider, may log technical data about visits, such as IP addresses, under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a>.</p>
+
+  <h2>Terms of use</h2>
+  <ul>
+    <li>Portals is free and provided <strong>as is</strong>, without warranties of any kind. Every effort is made for it to work well and be secure, but it can’t be guaranteed to be free of bugs.</li>
+    <li>You are responsible for the files you send and where you use it. Use it on trusted networks, like your home network, or turn on encryption on public networks.</li>
+    <li>Don’t use Portals to share illegal content or to access devices that aren’t yours or that you don’t have permission to use.</li>
+    <li>Back up what matters: Portals is for moving files, not for storing them.</li>
+    <li>Windows, Mac, iPhone, Android and other brands mentioned belong to their owners. Portals is not affiliated with any of them.</li>
+  </ul>
+
+  <h2>Credits</h2>
+  <p>Geist and Geist Mono typefaces by Vercel, under the SIL Open Font License 1.1.</p>
+
+  <h2>Contact</h2>
+  <p>For questions, suggestions or bugs, open an <a href="https://github.com/youniversesvideo/portals/issues">issue on GitHub</a>.</p>
+</div>
+
+</main>
+
+<footer>
+  <div class="envoltura">
+    <span>Portals · <a href="https://youniversesvideo.github.io/">YOUNIVERSES</a></span>
+    <a href="./" id="volver">← Portals</a>
+  </div>
+</footer>
+
+<script>
+let lang = (() => { try { const l = localStorage.getItem('portals:idioma'); if (l) return l; } catch (e) {} return (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'; })();
+function aplicar() {
+  document.documentElement.lang = lang;
+  document.title = lang === 'es' ? 'Privacidad y términos · Portals' : 'Privacy and terms · Portals';
+  document.querySelectorAll('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === lang));
+}
+document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.idioma; try { localStorage.setItem('portals:idioma', lang); } catch (e) {} aplicar(); }));
+aplicar();
+</script>
+</body>
+</html>
