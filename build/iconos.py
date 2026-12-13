@@ -6,11 +6,7 @@ def logo(t):
     d.rounded_rectangle([0,0,s-1,s-1],radius=30*f,fill="#12162A")
     d.rounded_rectangle([20*f,24*f,56*f,96*f],radius=18*f,fill="#6C5CE7")
     d.rounded_rectangle([66*f,27*f,100*f,93*f],radius=17*f,outline="#22D3EE",width=round(6*f))
-    w=round(6*f); c="#ECEEF7"
-    d.line([38*f,60*f,80*f,60*f],fill=c,width=w)
-    d.line([72*f,51*f,81*f,60*f],fill=c,width=w); d.line([81*f,60*f,72*f,69*f],fill=c,width=w)
-    for x,y in [(38,60),(80,60),(72,51),(81,60),(72,69)]:
-        r=w/2; d.ellipse([x*f-r,y*f-r,x*f+r,y*f+r],fill=c)
+    d.rounded_rectangle([40*f,57*f,82*f,63*f],radius=3*f,fill="#ECEEF7")
     return im.resize((t,t),Image.LANCZOS)
 logo(180).save("/home/claude/portals-repo/web/icono.png")
 logo(512).save("/home/claude/portals-repo/build/icono-512.png")
