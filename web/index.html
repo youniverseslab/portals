@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=3.1.4">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3.1.4">
+<link rel="icon" type="image/png" href="/icono.png?v=3.1.5">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3.1.5">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -46,7 +46,8 @@ body.viajando .logo .anillo{animation:pulso 1.4s ease-in-out infinite}
 .cabecera{position:sticky;top:0;z-index:5;background:rgba(10,12,22,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
 .cabecera.sombra{border-bottom-color:var(--line)}
 .cab{max-width:1180px;margin:0 auto;padding:14px 20px;padding-top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:14px}
-.marca{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;letter-spacing:-.03em}
+.marca{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;letter-spacing:-.03em;color:inherit;text-decoration:none;border-radius:10px}
+.marca:hover{opacity:.85}
 .estado{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-left:auto;min-width:0}
 .estado span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .idioma{display:flex;border:1px solid var(--line);border-radius:10px;padding:2px;flex-shrink:0}
@@ -213,7 +214,7 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 <div id="vistaApp" class="oculto">
 <header class="cabecera" id="cabecera">
   <div class="cab">
-    <div class="marca"><span data-logo="30"></span>Portals</div>
+    <a class="marca" href="https://youniversesvideo.github.io/portals/" target="_blank" rel="noopener" data-t-title="webPortals"><span data-logo="30"></span>Portals</a>
     <div class="estado" aria-live="polite"><span class="latido" id="punto"></span><span id="estadoTxt"></span></div>
     <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-idioma="es">ES</button><button type="button" data-idioma="en">EN</button></div>
   </div>
@@ -343,7 +344,7 @@ const TXT = {
     codigo: 'Código de 6 cifras', conectar: 'Conectar', codigoMal: 'Código incorrecto o caducado. Mira el que aparece ahora en el ordenador.',
     conectadoA: 'Conectado a {pc}', sinConexion: 'Sin conexión con {pc}… reintentando', dispConectados: n => n === 1 ? '1 dispositivo' : `${n} dispositivos`,
     enviarMovil: 'Enviar fotos y archivos', enviarMovilSub: 'Se guardan en {pc}', enviarPC: 'Enviar archivos', enviarPCSub: 'Haz clic, arrástralos aquí o pégalos con Ctrl+V',
-    recibidos: 'Archivos', carpeta: 'Carpeta', compartidaTab: 'Compartida', compartida: 'Carpeta compartida', portapapeles: 'Portapapeles',
+    webPortals: 'Abrir la web de Portals', recibidos: 'Archivos', carpeta: 'Carpeta', compartidaTab: 'Compartida', compartida: 'Carpeta compartida', portapapeles: 'Portapapeles',
     seleccionar: 'Seleccionar', cancelar: 'Cancelar', todo: 'Todo', descargar: 'Descargar', borrar: 'Borrar',
     nSel: n => n === 1 ? '1 seleccionado' : `${n} seleccionados`, borrarSeguro: n => n === 1 ? '¿Borrar este archivo del ordenador?' : `¿Borrar ${n} archivos del ordenador?`,
     vacio: 'Aún no hay archivos. Lo que envíes desde cualquier dispositivo aparecerá aquí.', vacioC: 'Esta carpeta está vacía.',
@@ -366,7 +367,7 @@ const TXT = {
     codigo: '6‑digit code', conectar: 'Connect', codigoMal: 'Wrong or expired code. Check the one on your computer now.',
     conectadoA: 'Connected to {pc}', sinConexion: 'Lost connection to {pc}… retrying', dispConectados: n => n === 1 ? '1 device' : `${n} devices`,
     enviarMovil: 'Send photos and files', enviarMovilSub: 'Saved on {pc}', enviarPC: 'Send files', enviarPCSub: 'Click, drag them here or paste with Ctrl+V',
-    recibidos: 'Files', carpeta: 'Folder', compartidaTab: 'Shared', compartida: 'Shared folder', portapapeles: 'Clipboard',
+    webPortals: 'Open the Portals website', recibidos: 'Files', carpeta: 'Folder', compartidaTab: 'Shared', compartida: 'Shared folder', portapapeles: 'Clipboard',
     seleccionar: 'Select', cancelar: 'Cancel', todo: 'All', descargar: 'Download', borrar: 'Delete',
     nSel: n => `${n} selected`, borrarSeguro: n => n === 1 ? 'Delete this file from the computer?' : `Delete ${n} files from the computer?`,
     vacio: 'No files yet. Anything you send from any device will show up here.', vacioC: 'This folder is empty.',
@@ -391,6 +392,7 @@ function aplicarIdioma() {
   $$('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
   $$('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === lang));
   $('#nuevoTexto').placeholder = T('textoPh');
+  $$('[data-t-title]').forEach(e => e.title = T(e.dataset.tTitle));
   ultimaFirma = ''; pintar(); pintarTransferencias();
 }
 $$('[data-idioma]').forEach(b => b.addEventListener('click', () => {
