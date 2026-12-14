@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=4.0.2">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.2">
+<link rel="icon" type="image/png" href="/icono.png?v=4.0.3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.3">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -400,7 +400,7 @@ const TXT = {
     nSel: n => n === 1 ? '1 seleccionado' : `${n} seleccionados`, borrarSeguro: n => n === 1 ? '¿Borrar este archivo del ordenador?' : `¿Borrar ${n} archivos del ordenador?`,
     vacio: 'Aún no hay archivos. Lo que envíes desde cualquier dispositivo aparecerá aquí.', vacioC: 'Esta carpeta está vacía.',
     compartirTexto: 'Compartir texto', textoPh: 'Pega un texto o un enlace para tenerlo en tus otros dispositivos', copiar: 'Copiar', copiado: 'Copiado', de: 'de {x}',
-    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', probar: 'Probar velocidad', probando: 'Midiendo la conexión…', pruebaRes: 'Envío al ordenador <b>{s}</b> · Recepción <b>{b}</b>', redBien: 'La red va bien. Si los envíos van mucho más lentos, el freno está en el ordenador (normalmente el antivirus o el disco).', redLenta: 'La conexión es lenta. Acerca el móvil y el ordenador al router, usa la red de 5 GHz o el cable USB.', pruebaMal: 'No se pudo medir. Inténtalo de nuevo.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
+    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', probar: 'Probar velocidad', probando: 'Midiendo la conexión (unos segundos)…', pruebaEspera: 'Espera a que termine el envío: si no, se repartirían la conexión y la medida saldría mal.', pruebaRes: 'Envío al ordenador <b>{s}</b> · Recepción <b>{b}</b>', redBien: 'La red va bien. Si los envíos van mucho más lentos, el freno está en el ordenador (normalmente el antivirus o el disco).', redLenta: 'La conexión entre el móvil y el ordenador es lenta. Si el ordenador va por Wi‑Fi, comprueba que esté en la red de 5 GHz o conéctalo por cable al router. Con Android, el cable USB es lo más rápido.', pruebaMal: 'No se pudo medir. Inténtalo de nuevo.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
     conectarPor: 'Conectar por', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Más rápido',
     cableT: 'Más rápido: por cable USB (Android)', cable1: 'Conecta el móvil al ordenador con el cable USB.',
     cable2: 'En el móvil, abre Ajustes y activa “Compartir conexión por USB” (también llamado “Anclaje de USB”).',
@@ -428,7 +428,7 @@ const TXT = {
     nSel: n => `${n} selected`, borrarSeguro: n => n === 1 ? 'Delete this file from the computer?' : `Delete ${n} files from the computer?`,
     vacio: 'No files yet. Anything you send from any device will show up here.', vacioC: 'This folder is empty.',
     compartirTexto: 'Share text', textoPh: 'Paste some text or a link to have it on your other devices', copiar: 'Copy', copiado: 'Copied', de: 'from {x}',
-    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', probar: 'Test speed', probando: 'Measuring the connection…', pruebaRes: 'To computer <b>{s}</b> · From computer <b>{b}</b>', redBien: 'Your network is fine. If transfers are much slower, the bottleneck is on the computer (usually the antivirus or the disk).', redLenta: 'The connection is slow. Move closer to the router, use the 5 GHz network or the USB cable.', pruebaMal: 'Couldn’t measure it. Try again.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
+    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', probar: 'Test speed', probando: 'Measuring the connection (a few seconds)…', pruebaEspera: 'Wait for the transfer to finish: otherwise they’d share the connection and the result would be wrong.', pruebaRes: 'To computer <b>{s}</b> · From computer <b>{b}</b>', redBien: 'Your network is fine. If transfers are much slower, the bottleneck is on the computer (usually the antivirus or the disk).', redLenta: 'The connection between your phone and computer is slow. If the computer is on Wi‑Fi, make sure it’s on the 5 GHz network or plug it into the router with a cable. On Android, the USB cable is fastest.', pruebaMal: 'Couldn’t measure it. Try again.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
     conectarPor: 'Connect via', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Faster',
     cableT: 'Faster: via USB cable (Android)', cable1: 'Connect your phone to the computer with the USB cable.',
     cable2: 'On your phone, open Settings and turn on “USB tethering”.',
@@ -793,17 +793,26 @@ function pintarTransferencias() {
 /* ---------------- prueba de velocidad ---------------- */
 $('#btnPrueba').onclick = async () => {
   const b = $('#btnPrueba'), res = $('#pruebaRes');
+  if (activos) { res.textContent = T('pruebaEspera'); return; }
   b.disabled = true; res.textContent = T('probando');
+  const LIMITE = 3000; // ms por sentido
   try {
     const trozo = new Uint8Array(1 << 20); for (let i = 0; i < trozo.length; i += 65536) crypto.getRandomValues(trozo.subarray(i, i + 65536));
-    const datos = new Blob(Array(24).fill(trozo));
-    let t = performance.now();
-    await new Promise((ok, mal) => { const x = new XMLHttpRequest(); x.open('POST', '/api/velocidad'); x.onload = () => x.status === 200 ? ok() : mal(); x.onerror = mal; x.send(datos); });
-    const subida = datos.size / ((performance.now() - t) / 1000);
-    t = performance.now();
-    const r = await fetch('/api/velocidad', { cache: 'no-store' }); const lector = r.body.getReader(); let n = 0;
-    for (;;) { const { done, value } = await lector.read(); if (done) break; n += value.length; }
-    const bajada = n / ((performance.now() - t) / 1000);
+    const bloque = new Blob(Array(2).fill(trozo));
+    let t0 = performance.now(), enviados = 0;
+    while (performance.now() - t0 < LIMITE) {
+      await new Promise((ok, mal) => { const x = new XMLHttpRequest(); x.open('POST', '/api/velocidad'); x.timeout = 8000; x.onload = () => x.status === 200 ? ok() : mal(); x.onerror = x.ontimeout = mal; x.send(bloque); });
+      enviados += bloque.size;
+    }
+    const subida = enviados / ((performance.now() - t0) / 1000);
+    const corte = new AbortController(); let n = 0; t0 = performance.now();
+    const reloj = setTimeout(() => corte.abort(), LIMITE);
+    try {
+      const r = await fetch('/api/velocidad', { cache: 'no-store', signal: corte.signal }); const lector = r.body.getReader();
+      for (;;) { const { done, value } = await lector.read(); if (done) break; n += value.length; }
+    } catch (e) { if (e.name !== 'AbortError') throw e; }
+    clearTimeout(reloj);
+    const bajada = n / ((performance.now() - t0) / 1000);
     res.innerHTML = T('pruebaRes', { s: fmt(subida) + '/s', b: fmt(bajada) + '/s' }) + '<br>' + T(subida > 6e6 ? 'redBien' : 'redLenta');
   } catch (e) { res.textContent = T('pruebaMal'); }
   b.disabled = false;
