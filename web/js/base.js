@@ -1,17 +1,12 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const el = (tag, props = {}, ...hijos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e) e[k] = v; else e.setAttribute(k, v); } hijos.flat().forEach(h => h != null && e.append(h)); return e; };
 const svgUse = (id, cls) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); if (cls) s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.append(u); return s; };
 const enc = encodeURIComponent;
 
 /* ---------------- logo (en línea, para poder animarlo) ---------------- */
-$$('[data-logo]').forEach(h => {
-  const t = h.dataset.logo, etiqueta = h.dataset.etiqueta;
-  h.outerHTML = `<svg class="logo" width="${t}" height="${t}" viewBox="0 0 120 120" ${etiqueta ? `role="img" aria-label="${etiqueta}"` : 'aria-hidden="true"'}>
-    <rect width="120" height="120" rx="30" fill="#12162A"/><rect x="20" y="24" width="36" height="72" rx="18" fill="#6C5CE7"/>
-    <rect class="anillo" x="66" y="27" width="34" height="66" rx="17" fill="none" stroke="#22D3EE" stroke-width="6"/>
-    <rect class="linea" x="40" y="57" width="42" height="6" rx="3" fill="#ECEEF7"/></svg>`;
-});
+ponerLogos(document);
 
 /* ---------------- idioma ---------------- */
 let lang = (() => { try { const l = localStorage.getItem('portals:idioma'); if (l) return l; } catch (e) {} return (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'; })();
@@ -127,7 +122,7 @@ function pintar() {
   pintarEstado();
   const d = estado;
   $('#enviarTit').textContent = T(d.local ? 'enviarPC' : 'enviarMovil');
-  $('#enviarSub').textContent = T(d.local ? 'enviarPCSub' : 'enviarMovilSub', { pc: d.pc });
+  $('#enviarSub').textContent = T(d.local ? 'enviarPCSub' : 'enviarMovilSub', { pc: d.pc, c: d.carpeta });
   const hayFuentes = d.fuentes && d.fuentes.length;
   $('#tab-compartida').classList.toggle('oculto', !hayFuentes);
   if (!hayFuentes && tab === 'compartida') elegirTab('recibidos');

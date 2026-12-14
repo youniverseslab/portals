@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- envíos reanudables ---------------- */
 // Clave con la que se guarda en el móvil cada envío a medias (para reanudarlo).
 const PREFIJO_SUBIDA = 'portals:subida4:', claveSubida = f => `${PREFIJO_SUBIDA}${f.name}:${f.size}:${f.lastModified}`;

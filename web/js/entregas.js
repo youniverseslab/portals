@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- enviar del ordenador a los dispositivos ---------------- */
 // En el ordenador: a qué dispositivos va lo que se envía (por defecto, a todos).
 // Se guardan los que se han quitado, para que un dispositivo nuevo entre solo.

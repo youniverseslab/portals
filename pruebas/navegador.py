@@ -1,3 +1,4 @@
+# Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 """Prueba de punta a punta con un navegador de verdad (Playwright + Chromium).
 
 Arranca Portals en una carpeta temporal y comprueba, como lo haría una persona:

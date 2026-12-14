@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 import (
@@ -277,7 +280,7 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 	tx := append([]Texto{}, textos...)
 	textosMu.Unlock()
 	out := map[string]any{
-		"version": version, "pc": nombrePC(), "local": local, "idioma": idiomaElegido(),
+		"version": version, "pc": nombrePC(), "local": local, "idioma": idiomaElegido(), "carpeta": filepath.Base(carpetaRecibidos()),
 		"archivos": listarRecibidos(), "textos": tx, "fuentes": fuentes(),
 		"descargas": listaDescargas(idQuien(r)), "ocupado": hayTransferencias(), "origen": origenElegido(),
 	}

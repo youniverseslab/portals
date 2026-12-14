@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- foto, vídeo y audio ---------------- */
 // Foto, vídeo y audio al momento. "capture" abre directamente la cámara o la grabadora del móvil.
 for (const [b, i] of [['#btnFoto', '#entFoto'], ['#btnVideo', '#entVideo'], ['#btnAudio', '#entAudio']]) {

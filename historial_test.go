@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 import (
@@ -134,3 +137,22 @@ func TestHistorialApagadoYGuardado(t *testing.T) {
 }
 
 func toJSON(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+// "Recibir aquí": lo que envía el móvil llega directamente a la carpeta compartida.
+func TestRecibirEnCompartida(t *testing.T) {
+	h := preparar(t)
+	c := emparejar(t, h, ipWifi)
+	comp := filepath.Join(dirDatos, "Fotos")
+	mkdir(t, comp)
+	hacer(h, pet{metodo: "POST", url: "/api/carpeta", cuerpo: `{"cual":"compartida","accion":"fijar","ruta":` + toJSON(comp) + `}`})
+	if w := hacer(h, pet{metodo: "POST", url: "/api/carpeta", cuerpo: `{"cual":"recibidos","accion":"fijar","ruta":` + toJSON(comp) + `}`}); w.Code != 200 {
+		t.Fatalf("fijar recibidos: %d %s", w.Code, w.Body)
+	}
+	subirDesde(t, h, pet{desde: ipMovil, cookie: c}, "playa.jpg", "foto", nil)
+	if b, err := os.ReadFile(filepath.Join(comp, "playa.jpg")); err != nil || string(b) != "foto" {
+		t.Fatal("no llegó a la carpeta compartida")
+	}
+	if e := estadoDe(t, h, pet{desde: ipMovil, cookie: c}); e["carpeta"] != "Fotos" {
+		t.Fatalf("el móvil no sabe dónde se guarda: %v", e["carpeta"])
+	}
+}

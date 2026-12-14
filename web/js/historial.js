@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- historial (solo en el ordenador) ---------------- */
 let firmaHist = null;
 async function cargarHistorial() {

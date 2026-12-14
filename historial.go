@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 // Historial de lo que se ha movido, y entregas: archivos que el ordenador ha
@@ -35,10 +38,15 @@ type Entrega struct {
 	T      time.Time `json:"t"`
 }
 
+// archivoHistorial es lo que se guarda en portals-historial.json.
+type archivoHistorial struct {
+	Registros []Registro `json:"registros"`
+	Entregas  []Entrega  `json:"entregas"`
+}
+
 var hist = struct {
 	sync.Mutex
-	Registros   []Registro `json:"registros"`
-	Entregas    []Entrega  `json:"entregas"`
+	archivoHistorial
 	cargado     bool
 	guardando   bool
 	escribiendo int
@@ -54,12 +62,9 @@ func conHistorial(f func()) {
 	defer hist.Unlock()
 	if !hist.cargado {
 		hist.cargado = true
-		var g struct {
-			Registros []Registro `json:"registros"`
-			Entregas  []Entrega  `json:"entregas"`
-		}
+		var g archivoHistorial
 		if b, err := os.ReadFile(rutaHistorial()); err == nil && json.Unmarshal(b, &g) == nil {
-			hist.Registros, hist.Entregas = g.Registros, g.Entregas
+			hist.archivoHistorial = g
 		}
 	}
 	f()
@@ -75,10 +80,7 @@ func guardarHistorial() {
 	time.AfterFunc(500*time.Millisecond, func() {
 		hist.Lock()
 		hist.guardando = false
-		b, _ := json.Marshal(struct {
-			Registros []Registro `json:"registros"`
-			Entregas  []Entrega  `json:"entregas"`
-		}{hist.Registros, hist.Entregas})
+		b, _ := json.Marshal(hist.archivoHistorial)
 		ruta := rutaHistorial()
 		hist.escribiendo++
 		hist.Unlock()

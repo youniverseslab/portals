@@ -1,3 +1,4 @@
+/* Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later */
 @font-face{font-family:Geist;src:url(/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url(/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--bg:#0A0C16;--surf:#12162A;--surf2:#181D35;--ink:#ECEEF7;--sub:#9CA3BF;--acc:#6C5CE7;--acc-h:#7D6EF0;--cian:#22D3EE;--line:#232842;--ok:#34D399;--err:#F87171;--r:18px;
@@ -167,8 +168,10 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 .botones{display:flex;gap:8px;flex-wrap:wrap}
 .ruta-manual{display:flex;gap:8px;margin-top:8px}
 .lista-comp{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.item-comp{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
-.item-comp .ruta{flex:1;margin:0}
+.item-comp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 10px}
+.item-comp .ruta{flex:1 1 100%;margin:0}
+.item-comp .ruta + *{margin-right:auto}
+.item-comp .recibe{font-size:12px;color:var(--cian);white-space:nowrap;padding:0 6px}
 .item-comp .btn{min-height:34px;padding:4px 10px;font-size:13px}
 .fuentes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
 .fuente{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surf);border-radius:14px;padding:14px;text-align:left;min-height:64px}
@@ -238,3 +241,5 @@ details.cable p{margin:0;line-height:1.5}
 .emparejar .btn{width:100%;min-height:50px;font-size:16px}
 .error{color:var(--err);font-size:14px;min-height:20px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#version a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#version a:hover{color:var(--ink)}

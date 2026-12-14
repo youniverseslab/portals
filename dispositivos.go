@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 // Emparejamiento: escanear el QR (o escribir el código de 6 cifras) es el

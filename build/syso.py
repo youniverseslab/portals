@@ -1,3 +1,4 @@
+# Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 # Genera rsrc_windows_amd64.syso (icono + versión + manifiesto) sin herramientas externas.
 import struct, sys
 ICO, OUT, VER = sys.argv[1], sys.argv[2], sys.argv[3]

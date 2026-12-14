@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- descargas (las guarda el navegador; Portals las sigue desde el ordenador) ---------------- */
 let bajadas = [], vigilaHasta = 0, relojBajadas = null;
 const muestrasBajada = {};

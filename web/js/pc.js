@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- panel del PC ---------------- */
 let qrCodigo = '';
 function pintarPC(d) {
@@ -28,9 +29,12 @@ function pintarPC(d) {
   const lc = $('#listaComp'); lc.innerHTML = '';
   if (!a.compartidas.length) lc.append(el('div', { class: 'ruta' }, T('ninguna')));
   for (const ruta of a.compartidas) lc.append(el('div', { class: 'item-comp' }, el('div', { class: 'ruta' }, ruta),
+    mismaRuta(ruta, a.recibidos) ? el('span', { class: 'recibe' }, T('recibeAqui'))
+      : el('button', { class: 'btn', type: 'button', onclick: () => recibirEn(ruta) }, T('recibirAqui')),
     el('button', { class: 'btn', type: 'button', onclick: () => post('/api/carpeta', { cual: 'compartida', accion: 'abrir', ruta }) }, T('abrir')),
     el('button', { class: 'btn peligro', type: 'button', onclick: async () => { await post('/api/carpeta', { cual: 'compartida', accion: 'quitar', ruta }); ultimaFirma = ''; ultimaFirmaPC = ''; refrescar(); } }, T('quitar'))));
-  $('#version').textContent = 'Portals ' + d.version;
+  $('#version').replaceChildren('Portals ' + d.version + ' · ' + T('libre') + ' · ',
+    el('a', { href: 'https://github.com/youniversesvideo/portals', target: '_blank', rel: 'noopener' }, T('codigoFuente')));
 }
 function pintarRedes(d) {
   const redes = d.redes || [];
@@ -84,3 +88,12 @@ $('#salir').onclick = async () => {
   await post('/api/salir').catch(() => {});
   document.body.innerHTML = ''; document.body.append(el('div', { class: 'emparejar' }, el('p', { class: 'sub' }, T('cerrado'))));
 };
+
+// Lo que se envía desde los dispositivos puede llegar directamente a una carpeta compartida.
+const mismaRuta = (a, b) => a.replace(/[\\/]+$/, '').toLowerCase() === b.replace(/[\\/]+$/, '').toLowerCase();
+async function recibirEn(ruta) {
+  if (!confirm(T('recibirSeguro', { r: ruta }))) return;
+  const r = await post('/api/carpeta', { cual: 'recibidos', accion: 'fijar', ruta });
+  if (!r.ok) aviso(T('rutaMal'), 4000);
+  ultimaFirma = ''; ultimaFirmaPC = ''; refrescar();
+}

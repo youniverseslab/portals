@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- cartel de primer uso ---------------- */
 // Discreto: se cierra con la X y desaparece solo cuando ya no hace falta
 // (en el ordenador, al conectar el primer dispositivo; en el móvil, tras el primer envío).

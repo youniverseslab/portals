@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- cambiar sola a la conexión que ha elegido el ordenador ---------------- */
 // Si la conexión actual deja de funcionar (p. ej. se apaga el Wi‑Fi del móvil),
 // se prueba por las otras direcciones del ordenador (el cable USB, etc.).

@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 // Redes del ordenador: Wi‑Fi, cable de red y la red que crea el móvil por USB

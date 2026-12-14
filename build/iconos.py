@@ -1,3 +1,4 @@
+# Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 from PIL import Image, ImageDraw
 S=1024
 def logo(t):

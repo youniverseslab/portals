@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 // Generador de QR integrado (modo byte, corrección L, versiones 1-5: hasta 106 bytes).

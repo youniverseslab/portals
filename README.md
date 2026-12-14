@@ -34,7 +34,7 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 - Envía desde el ordenador al móvil: le aparece un aviso para guardarlo con un toque.
 - Historial de lo enviado y recibido, guardado solo en tu ordenador.
 - Descarga de varios archivos a la vez en un ZIP.
-- Carpetas y discos compartidos opcionales, de solo lectura.
+- Carpetas y discos compartidos opcionales, de solo lectura, o para recibir en ellos directamente lo que envíes.
 - Portapapeles compartido entre dispositivos.
 - Avisos del sistema al recibir algo.
 - En Windows, opción de arrancar con el sistema.
@@ -73,7 +73,11 @@ go test ./...
 python3 pruebas/navegador.py ./portals   # de punta a punta, con Playwright
 ```
 
-Tipografías Geist y Geist Mono (SIL Open Font License).
+## Licencia
+
+Portals es software libre: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la [GNU General Public License, versión 3 o posterior](LICENSE). Si distribuyes una versión modificada, también debe ser software libre bajo la misma licencia y con su código disponible.
+
+Copyright © 2026 YOUNIVERSES. Tipografías Geist y Geist Mono (SIL Open Font License).
 
 Más información en [Privacidad y términos](https://youniversesvideo.github.io/portals/legal.html).
 

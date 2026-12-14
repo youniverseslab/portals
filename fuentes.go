@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package main
 
 // Fuentes: carpetas y discos compartidos por la persona, más las tarjetas SD y

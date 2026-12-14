@@ -1,3 +1,6 @@
+// Portals · Copyright (C) 2026 YOUNIVERSES
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Portals: pasa fotos, vídeos y archivos entre tus dispositivos por tu red.
 // Sin nube y sin cuentas. Un solo ejecutable, sin dependencias.
 package main
@@ -23,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "4.6.0"
+const version = "4.9.0"
 
 // silencio desactiva los avisos del sistema (en las pruebas automáticas).
 var silencio bool

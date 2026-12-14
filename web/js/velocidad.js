@@ -1,4 +1,5 @@
 "use strict";
+// Portals · Copyright (C) 2026 YOUNIVERSES · SPDX-License-Identifier: GPL-3.0-or-later
 /* ---------------- prueba de velocidad ---------------- */
 $('#btnPrueba').onclick = async () => {
   const b = $('#btnPrueba'), res = $('#pruebaRes');
