@@ -131,7 +131,17 @@ func servirArchivo(w http.ResponseWriter, r *http.Request, ruta string, adjunto 
 	w.Header().Set("Content-Type", tipo)
 	w.Header().Set("Content-Disposition", disposicion(adjunto, nombre))
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	http.ServeContent(w, r, nombre, info.ModTime(), f)
+	if !adjunto || r.Method != "GET" {
+		http.ServeContent(w, r, nombre, info.ModTime(), f)
+		return
+	}
+	tam := info.Size()
+	if r.Header.Get("Range") != "" {
+		tam = 0 // reanudación: solo se envía una parte
+	}
+	e, terminar := seguirDescarga(w, r, nombre, tam)
+	defer terminar()
+	http.ServeContent(e, r, nombre, info.ModTime(), f)
 }
 
 // ------------------------------------------------------------------ subidas reanudables
@@ -186,6 +196,24 @@ func crearSubida(nombre string, tam, trozo int64, origen string) (*subida, error
 	subidas[id] = s
 	subidasMu.Unlock()
 	return s, nil
+}
+
+// cancelarSubida borra lo recibido de un envío que se ha cancelado en el móvil.
+func cancelarSubida(id string) {
+	subidasMu.Lock()
+	s := subidas[id]
+	delete(subidas, id)
+	subidasMu.Unlock()
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.terminada == "" {
+		s.terminada = "-"
+		s.archivo.Close()
+		os.Remove(s.Ruta)
+	}
 }
 
 func buscarSubida(id string) *subida {
@@ -390,10 +418,13 @@ var yaComprimidos = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, "
 
 // enviarZip comprime al vuelo. Con fuente == "" son archivos recibidos; si no,
 // "base" es una ruta dentro de esa fuente.
-func enviarZip(w http.ResponseWriter, fuente, base string, nombres []string) {
+func enviarZip(w http.ResponseWriter, r *http.Request, fuente, base string, nombres []string) {
+	nombreZip := "Portals " + time.Now().Format("2006-01-02 15.04") + ".zip"
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", disposicion(true, "Portals "+time.Now().Format("2006-01-02 15.04")+".zip"))
-	zw := zip.NewWriter(w)
+	w.Header().Set("Content-Disposition", disposicion(true, nombreZip))
+	e, terminar := seguirDescarga(w, r, nombreZip, 0)
+	defer terminar()
+	zw := zip.NewWriter(e)
 	defer zw.Close()
 	agregar := func(ruta, dentro string) {
 		info, err := os.Stat(ruta)
@@ -411,6 +442,9 @@ func enviarZip(w http.ResponseWriter, fuente, base string, nombres []string) {
 		}
 		dst, err := zw.CreateHeader(h)
 		if err != nil {
+			return
+		}
+		if e.err != nil {
 			return
 		}
 		if f, err := os.Open(ruta); err == nil {

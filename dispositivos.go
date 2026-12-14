@@ -240,3 +240,16 @@ func olvidarDispositivo(id string) {
 	temporales = tmp
 	guardarConfig()
 }
+
+// dispositivoGuardado: el token es de un dispositivo recordado (no temporal).
+func dispositivoGuardado(token string) bool {
+	h := hashToken(token)
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	for _, d := range cfg.Dispositivos {
+		if subtle.ConstantTimeCompare([]byte(d.Hash), []byte(h)) == 1 {
+			return true
+		}
+	}
+	return false
+}

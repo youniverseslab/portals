@@ -4,9 +4,11 @@ package main
 // ("anclaje de USB"). Se elige por cuál conectan los dispositivos.
 
 import (
+	"fmt"
 	"net"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -100,4 +102,30 @@ func redActiva() string {
 		}
 	}
 	return ""
+}
+
+// origenElegido es la dirección (esquema, IP y puerto) por la que el ordenador
+// prefiere que se conecten los dispositivos.
+func origenElegido() string { return origenDe(ipElegida()) }
+
+func origenDe(ip string) string {
+	esq := "http"
+	cfgMu.Lock()
+	if cfg.HTTPS {
+		esq = "https"
+	}
+	cfgMu.Unlock()
+	return fmt.Sprintf("%s://%s", esq, net.JoinHostPort(ip, strconv.Itoa(puerto)))
+}
+
+// salidas: todas las direcciones por las que se puede llegar a este ordenador,
+// la elegida primero.
+func salidas() []string {
+	out := []string{origenElegido()}
+	for _, r := range redes() {
+		if o := origenDe(r.IP); o != out[0] {
+			out = append(out, o)
+		}
+	}
+	return out
 }

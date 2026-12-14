@@ -56,6 +56,29 @@ func rutas() http.Handler {
 	m.HandleFunc("POST /api/subida", conAcceso(apiCrearSubida))
 	m.HandleFunc("GET /api/subida/{id}", conAcceso(apiEstadoSubida))
 	m.HandleFunc("PUT /api/subida/{id}", conAcceso(apiTrozo))
+	m.HandleFunc("DELETE /api/subida/{id}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		cancelarSubida(r.PathValue("id"))
+		jsonResp(w, map[string]bool{"ok": true})
+	}))
+	m.HandleFunc("GET /api/descargas", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		jsonResp(w, map[string]any{"descargas": listaDescargas(idQuien(r))})
+	}))
+	m.HandleFunc("POST /api/descargas", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		var d struct{ ID, Accion string }
+		if leerJSON(r, &d) != nil || !controlarDescarga(idQuien(r), d.ID, d.Accion) {
+			jsonErr(w, 404, "no-existe")
+			return
+		}
+		jsonResp(w, map[string]bool{"ok": true})
+	}))
+	m.HandleFunc("POST /api/salto", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		v := crearSalto(r)
+		if v == "" {
+			jsonErr(w, 400, "sin-cookie")
+			return
+		}
+		jsonResp(w, map[string]string{"url": origenElegido() + "/?s=" + v})
+	}))
 	m.HandleFunc("GET /api/compartida", conAcceso(apiCompartida))
 	m.HandleFunc("GET /c/{f}/{ruta...}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
 		ruta, err := rutaFuente(r.PathValue("f"), r.PathValue("ruta"))
@@ -68,11 +91,20 @@ func rutas() http.Handler {
 	m.HandleFunc("GET /mini/{f}/{ruta...}", conAcceso(apiMiniatura))
 	m.HandleFunc("POST /api/zip", conAcceso(apiZip))
 	m.HandleFunc("POST /api/velocidad", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		if hayTransferencias() {
+			io.Copy(io.Discard, r.Body)
+			jsonErr(w, 409, "ocupado")
+			return
+		}
 		ini := time.Now()
 		n, _ := io.CopyBuffer(io.Discard, r.Body, make([]byte, 1<<20))
 		jsonResp(w, map[string]any{"bytes": n, "ms": time.Since(ini).Milliseconds()})
 	}))
 	m.HandleFunc("GET /api/velocidad", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		if hayTransferencias() {
+			jsonErr(w, 409, "ocupado")
+			return
+		}
 		const total = 64 << 20
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Length", strconv.Itoa(total))
@@ -156,6 +188,17 @@ func soloPC(h http.HandlerFunc) http.HandlerFunc {
 }
 
 func paginaPrincipal(w http.ResponseWriter, r *http.Request) {
+	if v := r.URL.Query().Get("s"); v != "" { // llega desde la otra conexión del mismo dispositivo
+		if tok := usarSalto(v); tok != "" {
+			c := &http.Cookie{Name: cookieNombre, Value: tok, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}
+			if dispositivoGuardado(tok) {
+				c.MaxAge = 10 * 365 * 24 * 3600
+			}
+			http.SetCookie(w, c)
+		}
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	if c := r.URL.Query().Get("c"); c != "" {
 		if local, d := quien(r); local || d != nil {
 			http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -172,7 +215,7 @@ func paginaPrincipal(w http.ResponseWriter, r *http.Request) {
 	b, _ := web.ReadFile("web/index.html")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' "+strings.Join(salidas(), " ")+"; frame-ancestors 'none'")
 	w.Write(b)
 }
 
@@ -194,9 +237,12 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{
 		"version": version, "pc": nombrePC(), "local": local, "idioma": idiomaElegido(),
 		"archivos": listarRecibidos(), "textos": tx, "fuentes": fuentes(),
+		"descargas": listaDescargas(idQuien(r)), "ocupado": hayTransferencias(), "origen": origenElegido(),
 	}
 	if d != nil {
 		out["yo"] = d.Nombre
+		out["salidas"] = salidas()
+		out["vale"] = valeDe(r)
 	}
 	if local {
 		codigo, caduca := codigoActual()
@@ -314,9 +360,9 @@ func apiZip(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 	nombres := r.Form["n"]
 	if r.Form.Get("origen") == "compartida" {
-		enviarZip(w, r.Form.Get("f"), r.Form.Get("ruta"), nombres)
+		enviarZip(w, r, r.Form.Get("f"), r.Form.Get("ruta"), nombres)
 	} else {
-		enviarZip(w, "", carpetaRecibidos(), nombres)
+		enviarZip(w, r, "", carpetaRecibidos(), nombres)
 	}
 }
 
