@@ -28,7 +28,7 @@ addEventListener('scroll', () => $('#cabecera').classList.toggle('sombra', scrol
 
 function encolar(files) {
   if (probandoVel) { aviso(T('esperaPrueba')); return; }
-  for (const f of files) { const it = { f, estado: 'cola', enviado: 0, t0: 0 }; envios.unshift(it); cola.push(it); }
+  for (const f of files) { const it = { f, estado: 'cola', enviado: 0, t0: 0, para: paraElegidos() }; envios.unshift(it); cola.push(it); }
   pintarTransferencias(); bombear();
 }
 let relojRefresco = null;
@@ -66,7 +66,7 @@ async function subir(it) {
   }
   if (it.parar) return terminarParada(it, id, clave);
   if (!id) {
-    const r = await post('/api/subida', { nombre: f.name, tam: f.size, trozo: TROZO });
+    const r = await post('/api/subida', { nombre: f.name, tam: f.size, trozo: TROZO, para: it.para || [] });
     if (r.status === 401) { mostrarEmparejar(); throw new Error('acceso'); }
     if (!r.ok) { const j = await r.json().catch(() => ({})); it.motivo = MOTIVOS_DISCO.includes(j.error) ? j.error : null; throw new Error('crear'); }
     const j = await r.json(); id = j.id; trozo = j.trozo; pendientes = j.pendientes;

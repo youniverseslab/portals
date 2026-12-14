@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "4.5.0"
+const version = "4.6.0"
 
 // silencio desactiva los avisos del sistema (en las pruebas automáticas).
 var silencio bool
@@ -54,6 +54,7 @@ type Config struct {
 	HTTPS        bool          `json:"https,omitempty"`
 	Red          string        `json:"red,omitempty"`
 	Idioma       string        `json:"idioma,omitempty"`
+	NoHistorial  bool          `json:"noHistorial,omitempty"`
 	Dispositivos []Dispositivo `json:"dispositivos"`
 }
 

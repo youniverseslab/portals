@@ -27,7 +27,6 @@ const (
 // en una carpeta temporal. Devuelve el manejador HTTP completo.
 func preparar(t *testing.T) http.Handler {
 	t.Helper()
-	silencio = true
 	dir := t.TempDir()
 	dirDatos, dirApp = dir, dir
 	puerto = 8765
@@ -41,6 +40,9 @@ func preparar(t *testing.T) http.Handler {
 	descargasMu.Lock()
 	descargas = map[string]*descarga{}
 	descargasMu.Unlock()
+	hist.Lock()
+	hist.Registros, hist.Entregas, hist.cargado = nil, nil, false
+	hist.Unlock()
 	emp.Lock()
 	emp.codigo, emp.fallos, emp.bloqueo = "", 0, time.Time{}
 	emp.Unlock()
@@ -50,6 +52,7 @@ func preparar(t *testing.T) http.Handler {
 	mkdir(t, carpetaRecibidos())
 	// Cerrar los envíos que queden a medias: en Windows no se borra un archivo abierto.
 	t.Cleanup(func() {
+		esperarHistorial()
 		subidasMu.Lock()
 		defer subidasMu.Unlock()
 		for _, s := range subidas {
@@ -146,4 +149,22 @@ func mkdir(t *testing.T, d string) {
 	if err := os.MkdirAll(d, 0o755); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// esperarHistorial: el historial se guarda en disco medio segundo después.
+func esperarHistorial() {
+	for i := 0; i < 200; i++ {
+		hist.Lock()
+		ocupado := hist.guardando || hist.escribiendo > 0
+		hist.Unlock()
+		if !ocupado {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestMain(m *testing.M) {
+	silencio = true // sin avisos del sistema durante las pruebas
+	os.Exit(m.Run())
 }

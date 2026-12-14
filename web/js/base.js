@@ -18,6 +18,7 @@ let lang = (() => { try { const l = localStorage.getItem('portals:idioma'); if (
 const T = (k, vars) => { let v = TXT[lang][k]; if (typeof v === 'string' && vars) for (const [a, b] of Object.entries(vars)) v = v.replace('{' + a + '}', b); return v; };
 function aplicarIdioma() {
   document.documentElement.lang = lang;
+  if (typeof firmaHist !== 'undefined') { firmaHist = null; firmaEntregas = ''; }
   $$('[data-t]').forEach(e => e.textContent = T(e.dataset.t));
   $$('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === lang));
   $('#nuevoTexto').placeholder = T('textoPh');
@@ -139,15 +140,18 @@ function pintar() {
   if (firma !== ultimaFirma) { ultimaFirma = firma; pintarArchivos(d.archivos); pintarTextos(d.textos); }
   if (d.local) {
     const firmaPC = JSON.stringify([lang, d.dispositivos.map(x => [x.id, x.nombre, x.temporal, x.via, Date.now() - new Date(x.visto) < 60000 ? 0 : Math.floor((Date.now() - new Date(x.visto)) / 60000)]), d.ajustes, d.codigo, d.url, d.redes, d.red]);
-    if (firmaPC !== ultimaFirmaPC) { ultimaFirmaPC = firmaPC; pintarPC(d); }
-  }
+    if (firmaPC !== ultimaFirmaPC) { ultimaFirmaPC = firmaPC; pintarPC(d); pintarPara(d); }
+    if (tab === 'historial' && d.historialN !== firmaHist) cargarHistorial();
+  } else pintarEntregas(d);
+  actualizarConsejos(d);
 }
 
 /* ---------------- pestañas ---------------- */
 function elegirTab(t) {
   tab = t;
   $$('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  ['recibidos', 'compartida', 'texto'].forEach(p => $('#panel-' + p).classList.toggle('oculto', p !== t));
+  ['recibidos', 'compartida', 'texto', 'historial'].forEach(p => $('#panel-' + p).classList.toggle('oculto', p !== t));
   if (t === 'compartida') cargarCompartida(fuenteSel, rutaC);
+  if (t === 'historial') cargarHistorial();
 }
 $$('[role=tab]').forEach(b => b.addEventListener('click', () => elegirTab(b.dataset.tab)));

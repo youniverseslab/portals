@@ -60,7 +60,12 @@ func rutas() http.Handler {
 	// Dispositivos emparejados y el propio PC.
 	m.HandleFunc("GET /api/estado", conAcceso(apiEstado))
 	m.HandleFunc("GET /d/{nombre}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
-		servirArchivo(w, r, filepath.Join(carpetaRecibidos(), nombreSeguro(r.PathValue("nombre"))), true)
+		nombre, yo := nombreSeguro(r.PathValue("nombre")), idQuien(r)
+		servirArchivo(w, r, filepath.Join(carpetaRecibidos(), nombre), true, func(estado string) {
+			if estado == "ok" { // ya lo tiene: fuera de sus entregas pendientes
+				quitarEntregas(yo, nil, []string{nombre})
+			}
+		})
 	}))
 	m.HandleFunc("GET /v/{nombre}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
 		servirArchivo(w, r, filepath.Join(carpetaRecibidos(), nombreSeguro(r.PathValue("nombre"))), false)
@@ -82,6 +87,22 @@ func rutas() http.Handler {
 			jsonErr(w, 404, "no-existe")
 			return
 		}
+		jsonResp(w, map[string]bool{"ok": true})
+	}))
+	m.HandleFunc("POST /api/entregas", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		var d struct{ IDs []string }
+		if leerJSON(r, &d) != nil {
+			jsonErr(w, 400, "json")
+			return
+		}
+		quitarEntregas(idQuien(r), d.IDs, nil)
+		jsonResp(w, map[string]bool{"ok": true})
+	}))
+	m.HandleFunc("GET /api/historial", soloPC(func(w http.ResponseWriter, r *http.Request) {
+		jsonResp(w, map[string]any{"historial": listaHistorial(maxHistorial)})
+	}))
+	m.HandleFunc("DELETE /api/historial", soloPC(func(w http.ResponseWriter, r *http.Request) {
+		borrarHistorial()
 		jsonResp(w, map[string]bool{"ok": true})
 	}))
 	m.HandleFunc("POST /api/salto", conAcceso(func(w http.ResponseWriter, r *http.Request) {
@@ -262,6 +283,7 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 	}
 	if d != nil {
 		out["yo"] = d.Nombre
+		out["entregas"] = entregasPara(d.ID)
 		out["salidas"] = salidas()
 		out["vale"] = valeDe(r)
 	}
@@ -270,7 +292,7 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 		cfgMu.Lock()
 		out["ajustes"] = map[string]any{
 			"recordar": !cfg.NoRecordar, "https": cfg.HTTPS, "recibidos": cfg.Recibidos,
-			"compartidas": append([]string{}, cfg.Compartidas...), "unidades": !cfg.NoUnidades, "inicio": inicioActivado(), "so": soNombre(),
+			"compartidas": append([]string{}, cfg.Compartidas...), "unidades": !cfg.NoUnidades, "historial": !cfg.NoHistorial, "inicio": inicioActivado(), "so": soNombre(),
 		}
 		cfgMu.Unlock()
 		out["codigo"] = codigo
@@ -278,6 +300,7 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 		out["url"] = urlEmparejar()
 		out["dispositivos"] = listaDispositivos()
 		out["redes"] = redes()
+		out["historialN"] = firmaHistorial()
 		out["red"] = redActiva()
 	}
 	jsonResp(w, out)
@@ -300,12 +323,16 @@ func apiCrearSubida(w http.ResponseWriter, r *http.Request) {
 		Nombre string
 		Tam    int64
 		Trozo  int64
+		Para   []string // solo desde el ordenador: a qué dispositivos se lo envía
 	}
 	if leerJSON(r, &d) != nil {
 		jsonErr(w, 400, "json")
 		return
 	}
-	s, err := crearSubida(d.Nombre, d.Tam, d.Trozo, nombreOrigen(r))
+	if !esLocal(r) {
+		d.Para = nil
+	}
+	s, err := crearSubida(d.Nombre, d.Tam, d.Trozo, nombreOrigen(r), d.Para...)
 	if err != nil {
 		jsonErr(w, codigoHTTP(err), motivoDe(err))
 		return
@@ -388,7 +415,12 @@ func apiZip(w http.ResponseWriter, r *http.Request) {
 	if r.Form.Get("origen") == "compartida" {
 		enviarZip(w, r, r.Form.Get("f"), r.Form.Get("ruta"), nombres)
 	} else {
-		enviarZip(w, r, "", carpetaRecibidos(), nombres)
+		yo := idQuien(r)
+		enviarZip(w, r, "", carpetaRecibidos(), nombres, func(estado string) {
+			if estado == "ok" {
+				quitarEntregas(yo, nil, nombres)
+			}
+		})
 	}
 }
 
@@ -439,18 +471,20 @@ func apiDispositivo(w http.ResponseWriter, r *http.Request) {
 		}
 	case "olvidar":
 		olvidarDispositivo(d.ID)
+		olvidarEntregas(d.ID)
 	}
 	jsonResp(w, map[string]bool{"ok": true})
 }
 
 func apiAjustes(w http.ResponseWriter, r *http.Request) {
 	var d struct {
-		Recordar *bool
-		HTTPS    *bool
-		Inicio   *bool
-		Idioma   *string
-		Red      *string
-		Unidades *bool
+		Recordar  *bool
+		HTTPS     *bool
+		Inicio    *bool
+		Idioma    *string
+		Red       *string
+		Unidades  *bool
+		Historial *bool
 	}
 	if leerJSON(r, &d) != nil {
 		jsonErr(w, 400, "json")
@@ -474,6 +508,9 @@ func apiAjustes(w http.ResponseWriter, r *http.Request) {
 	}
 	if d.Unidades != nil {
 		cfg.NoUnidades = !*d.Unidades
+	}
+	if d.Historial != nil {
+		cfg.NoHistorial = !*d.Historial
 	}
 	if d.Idioma != nil && (*d.Idioma == "es" || *d.Idioma == "en") {
 		cfg.Idioma = *d.Idioma

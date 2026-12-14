@@ -31,6 +31,8 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 - Botones de Foto, Vídeo y Audio en el móvil: haz la foto, graba el vídeo o una nota de voz y se envía al momento.
 - Pausa, reanuda o cancela cualquier envío o descarga, con detalles en directo (velocidad, tiempo restante, trozos verificados).
 - Envíos que se reanudan si se corta la conexión. Si se apaga el Wi‑Fi y el móvil está conectado por cable, cambia sola a la otra conexión.
+- Envía desde el ordenador al móvil: le aparece un aviso para guardarlo con un toque.
+- Historial de lo enviado y recibido, guardado solo en tu ordenador.
 - Descarga de varios archivos a la vez en un ZIP.
 - Carpetas y discos compartidos opcionales, de solo lectura.
 - Portapapeles compartido entre dispositivos.

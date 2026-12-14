@@ -123,7 +123,7 @@ func disposicion(adjunto bool, nombre string) string {
 }
 
 // servirArchivo envía un archivo con soporte de rangos (vídeos, descargas que se reanudan).
-func servirArchivo(w http.ResponseWriter, r *http.Request, ruta string, adjunto bool) {
+func servirArchivo(w http.ResponseWriter, r *http.Request, ruta string, adjunto bool, alAcabar ...func(estado string)) {
 	f, err := os.Open(ruta)
 	if err != nil {
 		http.Error(w, "No encontrado", 404)
@@ -153,7 +153,7 @@ func servirArchivo(w http.ResponseWriter, r *http.Request, ruta string, adjunto 
 	if r.Header.Get("Range") != "" {
 		tam = 0 // reanudación: solo se envía una parte
 	}
-	e, terminar := seguirDescarga(w, r, nombre, tam)
+	e, terminar := seguirDescarga(w, r, nombre, tam, alAcabar...)
 	defer terminar()
 	http.ServeContent(e, r, nombre, info.ModTime(), f)
 }
@@ -172,7 +172,9 @@ type subida struct {
 	recibidos []bool
 	faltan    int
 	terminada string
-	archivo   *os.File // abierto durante todo el envío (evita que el antivirus lo revise con cada trozo)
+	Para      []string  // dispositivos a los que el ordenador envía este archivo
+	Creada    time.Time // para el historial
+	archivo   *os.File  // abierto durante todo el envío (evita que el antivirus lo revise con cada trozo)
 }
 
 var (
@@ -182,7 +184,7 @@ var (
 
 // crearSubida prepara un archivo del tamaño final. Los trozos pueden llegar en
 // cualquier orden y varios a la vez: cada uno se escribe en su sitio.
-func crearSubida(nombre string, tam, trozo int64, origen string) (*subida, error) {
+func crearSubida(nombre string, tam, trozo int64, origen string, para ...string) (*subida, error) {
 	if tam < 0 {
 		return nil, errors.New("tamaño no válido")
 	}
@@ -194,7 +196,7 @@ func crearSubida(nombre string, tam, trozo int64, origen string) (*subida, error
 		n = 1 // un archivo vacío también se "envía" con un trozo vacío
 	}
 	id := strings.NewReplacer("-", "x", "_", "y").Replace(aleatorio(12))
-	s := &subida{ID: id, Nombre: nombreSeguro(nombre), Tam: tam, Trozo: trozo, Origen: origen, Toque: time.Now(),
+	s := &subida{ID: id, Nombre: nombreSeguro(nombre), Tam: tam, Trozo: trozo, Origen: origen, Toque: time.Now(), Para: para, Creada: time.Now(),
 		Ruta: filepath.Join(carpetaRecibidos(), ".portals-"+id+".parte"), recibidos: make([]bool, n), faltan: n}
 	// La carpeta puede haber desaparecido (p. ej. un disco que se desenchufó).
 	if err := os.MkdirAll(carpetaRecibidos(), 0o755); err != nil {
@@ -320,7 +322,14 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader, huella string) (int, str
 		delete(subidas, s.ID)
 		subidasMu.Unlock()
 	})
-	avisarRecibido(s.Origen, final)
+	if len(s.Para) > 0 { // lo envía el ordenador a otros dispositivos
+		entregar(final, s.Tam, s.Para)
+	} else {
+		avisarRecibido(s.Origen, final)
+		if s.Origen != nombrePC() {
+			anotar(Registro{Tipo: "recibido", Dispositivo: s.Origen, Nombre: final, Tam: s.Tam, Seg: time.Since(s.Creada).Seconds(), Estado: "ok"})
+		}
+	}
 	return 0, final, nil
 }
 
@@ -454,11 +463,11 @@ var yaComprimidos = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, "
 
 // enviarZip comprime al vuelo. Con fuente == "" son archivos recibidos; si no,
 // "base" es una ruta dentro de esa fuente.
-func enviarZip(w http.ResponseWriter, r *http.Request, fuente, base string, nombres []string) {
+func enviarZip(w http.ResponseWriter, r *http.Request, fuente, base string, nombres []string, alAcabar ...func(estado string)) {
 	nombreZip := "Portals " + time.Now().Format("2006-01-02 15.04") + ".zip"
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", disposicion(true, nombreZip))
-	e, terminar := seguirDescarga(w, r, nombreZip, 0)
+	e, terminar := seguirDescarga(w, r, nombreZip, 0, alAcabar...)
 	defer terminar()
 	zw := zip.NewWriter(e)
 	defer zw.Close()

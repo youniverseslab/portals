@@ -194,6 +194,29 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 .prueba #pruebaRes{line-height:1.45;flex:1;min-width:200px}
 .prueba b{color:var(--ink);font-weight:600}
 body.pc .solo-movil{display:none!important}
+body:not(.pc) .solo-pc{display:none!important}
+/* cartel de primer uso: discreto, se cierra con la X */
+.consejo{display:flex;gap:10px;align-items:flex-start;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.22);border-radius:14px;padding:11px 8px 11px 14px;margin-bottom:14px}
+.consejo p{margin:0;flex:1;font-size:13px;line-height:1.5;color:var(--ink)}
+.consejo .cerrar{border:0;background:none;color:var(--sub);width:32px;height:32px;margin:-6px 0;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.consejo .cerrar:hover{background:var(--surf2);color:var(--ink)}
+.consejo .cerrar svg{width:16px;height:16px}
+/* a quién envía el ordenador */
+.para{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.para .chip-red{min-height:38px;flex-direction:row;align-items:center;gap:7px}
+.para .chip-red .latido{width:7px;height:7px}
+/* lo que el ordenador ha enviado a este móvil */
+.entregas{background:var(--surf);border:1px solid var(--acc);border-radius:18px;padding:14px 14px 6px;margin-bottom:14px;box-shadow:0 0 0 4px rgba(108,92,231,.12)}
+.entregas .cab-e{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.entregas .cab-e b{flex:1;font-size:14px}
+.entregas .fila{padding:8px 0;min-height:52px}
+.entregas .fila:first-of-type{border-top:0}
+/* historial */
+.dia{font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;padding:16px 4px 6px}
+.fila .ic.rec{color:var(--cian)} .fila .ic.env{color:var(--acc)} .fila .ic.baj{color:var(--ok)}
+.fila.apagada{opacity:.6}
+.entregas .ic-entrega{width:18px;height:18px;color:var(--cian)}
+.fila .hora{font-family:var(--mono);font-size:12px;color:var(--sub);flex:none}
 .redes{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .chips-red{display:flex;flex-wrap:wrap;gap:6px}
 .chip-red{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 11px;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;text-align:left}

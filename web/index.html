@@ -62,11 +62,20 @@
 
 <main>
   <div class="col">
+    <div class="consejo oculto" id="consejoMovil" role="note">
+      <p data-t="consejoMovil"></p>
+      <button type="button" class="cerrar" data-cerrar="consejoMovil" data-t-aria="cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <section class="entregas oculto" id="entregas" aria-live="polite"></section>
     <button id="enviar" type="button">
       <span data-logo="72"></span>
       <b id="enviarTit"></b>
       <span id="enviarSub"></span>
     </button>
+    <div class="para solo-pc oculto" id="para">
+      <span class="peq sub" data-t="enviarA"></span>
+      <div class="chips-red" id="chipsPara"></div>
+    </div>
     <input type="file" id="entrada" multiple hidden>
     <div class="rapidos solo-movil" role="group" data-t-aria="capturar">
       <button class="btn" type="button" id="btnFoto"><svg><use href="#i-camara"/></svg><span data-t="foto"></span></button>
@@ -103,6 +112,7 @@
         <button role="tab" id="tab-recibidos" aria-selected="true" data-tab="recibidos"><span data-t="recibidos"></span><span class="cuenta" id="cuentaRec"></span></button>
         <button role="tab" id="tab-compartida" aria-selected="false" data-tab="compartida" class="oculto"><span data-t="compartidaTab"></span></button>
         <button role="tab" id="tab-texto" aria-selected="false" data-tab="texto"><span data-t="portapapeles"></span></button>
+        <button role="tab" id="tab-historial" aria-selected="false" data-tab="historial" class="solo-pc"><span data-t="historial"></span></button>
       </div>
 
       <section id="panel-recibidos" role="tabpanel">
@@ -133,10 +143,22 @@
         </div>
         <div class="lista" id="textos" style="margin-top:10px"></div>
       </section>
+
+      <section id="panel-historial" role="tabpanel" class="oculto">
+        <div class="barra-sel">
+          <span class="txt peq sub" id="histTxt"></span>
+          <button class="btn peligro" id="histBorrar" type="button" data-t="borrarHistorial"></button>
+        </div>
+        <div class="lista" id="listaHist"></div>
+      </section>
     </div>
   </div>
 
   <aside class="col oculto" id="panelPC">
+    <div class="consejo oculto" id="consejoPC" role="note">
+      <p data-t="consejoPC"></p>
+      <button type="button" class="cerrar" data-cerrar="consejoPC" data-t-aria="cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
     <section class="tarjeta">
       <h2 class="tit" data-t="conectarDisp"></h2>
       <div class="qr">
@@ -174,6 +196,7 @@
       <div class="ajuste"><div class="info"><div class="l" data-t="recordar"></div><div class="d" data-t="recordarD"></div></div><button class="interruptor" role="switch" id="swRecordar" data-ajuste="recordar" aria-labelledby="swRecordar"></button></div>
       <div class="ajuste"><div class="info"><div class="l" id="inicioL"></div><div class="d" data-t="inicioD"></div></div><button class="interruptor" role="switch" id="swInicio" data-ajuste="inicio"></button></div>
       <div class="ajuste"><div class="info"><div class="l" data-t="unidades"></div><div class="d" data-t="unidadesD"></div></div><button class="interruptor" role="switch" id="swUnidades" data-ajuste="unidades"></button></div>
+      <div class="ajuste"><div class="info"><div class="l" data-t="guardarHist"></div><div class="d" data-t="guardarHistD"></div></div><button class="interruptor" role="switch" id="swHistorial" data-ajuste="historial"></button></div>
       <div class="ajuste"><div class="info"><div class="l" data-t="cifrado"></div><div class="d" data-t="cifradoD"></div></div><button class="interruptor" role="switch" id="swHttps" data-ajuste="https"></button></div>
       <div class="ajuste" style="flex-direction:column;gap:0">
         <div class="l" data-t="carpetaRec"></div>
@@ -209,6 +232,9 @@
 <script src="/js/conexion.js?v={{v}}"></script>
 <script src="/js/velocidad.js?v={{v}}"></script>
 <script src="/js/pc.js?v={{v}}"></script>
+<script src="/js/entregas.js?v={{v}}"></script>
+<script src="/js/historial.js?v={{v}}"></script>
+<script src="/js/consejos.js?v={{v}}"></script>
 <script src="/js/arranque.js?v={{v}}"></script>
 </body>
 </html>

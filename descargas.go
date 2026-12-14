@@ -46,7 +46,7 @@ func idQuien(r *http.Request) string {
 
 // seguirDescarga envuelve la respuesta para contar lo enviado y obedecer a
 // pausar/cancelar. Llamar a terminar() al acabar.
-func seguirDescarga(w http.ResponseWriter, r *http.Request, nombre string, tam int64) (*escritorSeguido, func()) {
+func seguirDescarga(w http.ResponseWriter, r *http.Request, nombre string, tam int64, alAcabar ...func(estado string)) (*escritorSeguido, func()) {
 	d := &descarga{ID: aleatorio(6), Nombre: nombre, Tam: tam, Estado: "bajando", Inicio: time.Now(), quien: idQuien(r)}
 	d.cond = sync.NewCond(&d.mu)
 	descargasMu.Lock()
@@ -65,7 +65,14 @@ func seguirDescarga(w http.ResponseWriter, r *http.Request, nombre string, tam i
 		}
 		d.Fin = time.Now()
 		poco := d.Estado == "cortada" && d.Enviado < 1<<20 // el navegador a veces tantea y vuelve a pedir
+		estado, enviado, seg := d.Estado, d.Enviado, d.Fin.Sub(d.Inicio).Seconds()
 		d.mu.Unlock()
+		if d.quien != "pc" && (estado == "ok" || estado == "cancelada") {
+			anotar(Registro{Tipo: "descargado", Dispositivo: nombreDeDispositivo(d.quien), Nombre: d.Nombre, Tam: enviado, Seg: seg, Estado: estado})
+		}
+		for _, f := range alAcabar {
+			f(estado)
+		}
 		espera := 30 * time.Second
 		if poco {
 			espera = 0

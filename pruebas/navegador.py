@@ -84,6 +84,7 @@ try:
         m.wait_for_timeout(1500)
         ok(m.is_visible("#vistaApp"), "se empareja con el QR")
         ok(m.is_visible("#btnFoto") and m.is_visible("#btnAudio"), "botones de foto, vídeo y audio")
+        ok(m.is_visible("#consejoMovil"), "cartel de primer uso en el móvil")
 
         m.set_input_files("#entrada", [os.path.join(datos, n) for n in ("video.mp4", "foto.jpg", "vacío.txt")])
         llegaron = esperar(lambda: all(os.path.exists(os.path.join(rec, n)) for n in ("video.mp4", "foto.jpg", "vacío.txt")))
@@ -125,6 +126,22 @@ try:
         m.fill("#nuevoTexto", "hola desde el móvil")
         m.click("#enviarTexto")
         ok(esperar(lambda: any(t["texto"] == "hola desde el móvil" for t in pc("/api/estado")["textos"]), 5), "portapapeles compartido")
+
+        # El ordenador envía al móvil: le aparece y lo guarda con un toque.
+        pagPC.wait_for_timeout(2600)
+        ok(not pagPC.is_visible("#consejoPC") and pagPC.is_visible("#para"), "el ordenador ofrece enviar al móvil")
+        pagPC.set_input_files("#entrada", os.path.join(datos, "foto.jpg"))
+        m.wait_for_selector("#entregas .fila", timeout=15000)
+        with m.expect_download() as dl:
+            m.click("#entregas a")
+        ok(huella(dl.value.path()) == huella(os.path.join(datos, "foto.jpg")), "el móvil guarda lo que le envía el ordenador")
+        ok(esperar(lambda: not m.is_visible("#entregas"), 8), "el aviso desaparece tras guardarlo")
+        ok(not m.is_visible("#consejoMovil"), "el cartel del móvil se va tras el primer envío")
+        pagPC.click("#tab-historial")
+        pagPC.wait_for_timeout(1200)
+        hist = pagPC.inner_text("#listaHist")
+        ok(all(any(x in hist for x in par) for par in (("Descargado por Android", "Downloaded by Android"), ("Enviado a Android", "Sent to Android"), ("De Android", "From Android"))),
+           "historial en el ordenador")
 
         m.click("#vistaApp [data-idioma=en]")
         ok(m.inner_text("#enviarTit") == "Send photos and files", "cambio de idioma")
