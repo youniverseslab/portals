@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "4.4.0"
+const version = "4.5.0"
 
 // silencio desactiva los avisos del sistema (en las pruebas automáticas).
 var silencio bool

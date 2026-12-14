@@ -58,10 +58,17 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 
 ## Código
 
-Portals está escrito en Go, sin dependencias externas, y la interfaz es una página web incluida dentro del propio programa. Para compilarlo hace falta Go 1.22 o superior:
+Portals está escrito en Go, sin dependencias externas, y la interfaz es una página web (carpeta `web/`) incluida dentro del propio programa. Para compilarlo hace falta Go 1.24 o superior:
 
 ```
 go build -trimpath -ldflags "-s -w" .
+```
+
+Pruebas automáticas (se ejecutan en Windows, Mac y Linux con cada cambio):
+
+```
+go test ./...
+python3 pruebas/navegador.py ./portals   # de punta a punta, con Playwright
 ```
 
 Tipografías Geist y Geist Mono (SIL Open Font License).
