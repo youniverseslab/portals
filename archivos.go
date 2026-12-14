@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"io/fs"
 	"mime"
@@ -208,7 +209,7 @@ func (s *subida) pendientes() []int {
 
 // escribirTrozo guarda el trozo i. Devuelve cuántos faltan y, si era el último,
 // el nombre definitivo del archivo.
-func (s *subida) escribirTrozo(i int, cuerpo io.Reader) (int, string, error) {
+func (s *subida) escribirTrozo(i int, cuerpo io.Reader, huella string) (int, string, error) {
 	s.mu.Lock()
 	if s.terminada != "" {
 		s.mu.Unlock()
@@ -229,9 +230,15 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader) (int, string, error) {
 	if esperado < 0 {
 		esperado = 0
 	}
-	n, err := io.CopyBuffer(io.NewOffsetWriter(s.archivo, inicio), io.LimitReader(cuerpo, esperado), make([]byte, 4<<20))
+	h := crc32.NewIEEE()
+	n, err := io.CopyBuffer(io.NewOffsetWriter(s.archivo, inicio), io.TeeReader(io.LimitReader(cuerpo, esperado), h), make([]byte, 4<<20))
 	if err != nil || n != esperado {
 		return 0, "", errors.New("trozo incompleto")
+	}
+	// El móvil manda la huella (CRC32) de cada trozo: si no coincide, el trozo
+	// no se da por recibido y se vuelve a enviar.
+	if huella != "" && huella != strconv.FormatUint(uint64(h.Sum32()), 16) {
+		return 0, "", errHuella
 	}
 
 	s.mu.Lock()
@@ -267,7 +274,10 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader) (int, string, error) {
 	return 0, final, nil
 }
 
-var errPerdida = errors.New("perdida")
+var (
+	errPerdida = errors.New("perdida")
+	errHuella  = errors.New("huella")
+)
 
 func limpiarSubidasViejas() {
 	limite := time.Now().Add(-24 * time.Hour)

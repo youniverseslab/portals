@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=4.0.3">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.3">
+<link rel="icon" type="image/png" href="/icono.png?v=4.1.0">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.1.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -675,7 +675,15 @@ function pintarTextos(lista) {
 $('#enviarTexto').onclick = async () => { const v = $('#nuevoTexto').value; if (!v.trim()) return; await post('/api/texto', { texto: v }); $('#nuevoTexto').value = ''; refrescar(); };
 
 /* ---------------- envíos reanudables ---------------- */
-const TROZO = 8 * 1024 * 1024, PARALELO = 2, TROZOS_A_LA_VEZ = 3;
+const TROZO = 8 * 1024 * 1024, PARALELO = 5, TROZOS_A_LA_VEZ = 5, MAX_EN_VUELO = 5;
+// Huella CRC32 de cada trozo: el ordenador la comprueba y, si algo no cuadra, se reenvía.
+const TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = TABLA_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16); }
+// Como mucho MAX_EN_VUELO peticiones a la vez entre todos los envíos (el navegador
+// permite 6 conexiones por servidor; dejamos una libre para el resto de la página).
+let enVuelo = 0; const colaVuelo = [];
+function permiso() { if (enVuelo < MAX_EN_VUELO) { enVuelo++; return Promise.resolve(); } return new Promise(r => colaVuelo.push(r)); }
+function liberar() { const r = colaVuelo.shift(); if (r) r(); else enVuelo--; }
 const cola = [], envios = []; let activos = 0, bloqueoPantalla = null;
 const entrada = $('#entrada');
 $('#enviar').onclick = () => entrada.click();
@@ -693,10 +701,12 @@ function encolar(files) {
   for (const f of files) { const it = { f, estado: 'cola', enviado: 0, t0: 0, vel: 0 }; envios.unshift(it); cola.push(it); }
   pintarTransferencias(); bombear();
 }
+let relojRefresco = null;
+function refrescarPronto() { if (relojRefresco) return; relojRefresco = setTimeout(() => { relojRefresco = null; refrescar(); }, activos ? 1200 : 150); }
 function bombear() {
   while (activos < PARALELO && cola.length) {
     const it = cola.shift(); activos++;
-    subir(it).catch(() => { it.estado = 'mal'; }).finally(() => { activos--; pintarTransferencias(); bombear(); refrescar(); });
+    subir(it).catch(() => { it.estado = 'mal'; }).finally(() => { activos--; pintarTransferencias(); bombear(); refrescarPronto(); });
   }
   const viajando = activos > 0;
   document.body.classList.toggle('viajando', viajando);
@@ -734,25 +744,62 @@ async function subir(it) {
   const enCurso = {};
   const progreso = () => { it.enviado = hechos + Object.values(enCurso).reduce((a, b) => a + b, 0); actualizarFila(it); avisoLento(it); };
   it.estado = 'enviando'; it.t0 = performance.now(); it.base = hechos; progreso(); pintarTransferencias();
-  const cola = [...pendientes]; let fin = null, fatal = null, intentos = 0;
+
+  // El archivo se lee de principio a fin, una sola vez y en orden (en el móvil,
+  // saltar a posiciones lejanas de un archivo grande puede ser muy lento).
+  // Los trozos leídos se reparten entre varios envíos a la vez.
+  const faltan = new Set(pendientes), reintentos = [];
+  let lector = null, leido = 0, siguiente = 0, buf = [], bufLen = 0, finLectura = false;
+  try { lector = f.stream().getReader(); } catch (e) { lector = null; }
+  async function leerTrozo() {
+    if (reintentos.length) return reintentos.shift();
+    for (;;) {
+      if (siguiente >= total) return null;
+      const i = siguiente;
+      if (!lector) { siguiente++; if (faltan.has(i)) return { i, datos: f.slice(i * trozo, i * trozo + largo(i)) }; continue; }
+      while (bufLen < largo(i) && !finLectura) {
+        const { done, value } = await lector.read();
+        if (done) { finLectura = true; break; }
+        buf.push(value); bufLen += value.length; leido += value.length;
+      }
+      const datos = new Uint8Array(largo(i)); let pos = 0;
+      while (pos < datos.length && buf.length) {
+        const c = buf[0], n = Math.min(c.length, datos.length - pos);
+        datos.set(c.subarray(0, n), pos); pos += n;
+        if (n === c.length) buf.shift(); else buf[0] = c.subarray(n);
+      }
+      bufLen -= pos; siguiente++;
+      if (faltan.has(i)) return { i, datos };
+    }
+  }
+  let fin = null, fatal = null, intentos = 0, leyendo = Promise.resolve();
+  const pedir = () => { const p = leyendo.then(leerTrozo); leyendo = p.catch(() => {}); return p; };
   async function trabajador() {
-    while (cola.length && !fin && !fatal) {
-      const i = cola.shift();
+    for (;;) {
+      if (fin || fatal) return;
+      const t = await pedir();
+      if (!t) return;
+      const { i, datos } = t;
       try {
-        const r = await trozoXHR(`/api/subida/${id}?i=${i}`, f.slice(i * trozo, i * trozo + largo(i)), n => { enCurso[i] = n; progreso(); });
+        if (datos instanceof Uint8Array && !t.crc) t.crc = crc32(datos);
+        await permiso();
+        let r;
+        try { r = await trozoXHR(`/api/subida/${id}?i=${i}` + (t.crc ? `&crc=${t.crc}` : ''), datos, n => { enCurso[i] = n; progreso(); }); }
+        finally { liberar(); }
         delete enCurso[i];
         if (r.status === 200) { hechos += largo(i); intentos = 0; if (it.estado === 'espera') { it.estado = 'enviando'; pintarTransferencias(); } if (r.j.fin) fin = r.j.nombre; progreso(); }
         else if (r.status === 404) { fatal = 'perdida'; }
         else if (r.status === 401) { fatal = 'acceso'; }
         else throw new Error('servidor');
       } catch (e) {
-        delete enCurso[i]; cola.push(i); intentos++;
+        delete enCurso[i]; reintentos.push(t); intentos++;
         it.estado = 'espera'; pintarTransferencias();
         await dormir(Math.min(15000, 800 * 2 ** Math.min(intentos, 5)));
       }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(TROZOS_A_LA_VEZ, cola.length || 1) }, trabajador));
+  await Promise.all(Array.from({ length: TROZOS_A_LA_VEZ }, trabajador));
+  if (lector) lector.cancel().catch(() => {});
   if (fatal === 'acceso') { mostrarEmparejar(); throw new Error('acceso'); }
   if (fatal) { try { localStorage.removeItem(clave); } catch (e) {} throw new Error(fatal); }
   if (!fin) { // por si el último aviso de "terminado" se perdió

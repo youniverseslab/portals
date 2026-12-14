@@ -25,7 +25,7 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 
 ## Qué incluye
 
-- Archivos de cualquier tipo y tamaño, sin compresión, enviando varios trozos a la vez.
+- Archivos de cualquier tipo y tamaño, sin compresión, enviando varios trozos a la vez. Cada trozo se comprueba al llegar (CRC32) y se reenvía si algo no cuadra, así que el archivo llega idéntico.
 - Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido.
 - Tarjetas SD y pendrives: aparecen solos en tus dispositivos, con miniaturas de las fotos de cámara (JPG y RAW de Canon CR2/CR3).
 - Envíos que se reanudan si se corta la conexión.

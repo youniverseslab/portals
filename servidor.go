@@ -262,7 +262,7 @@ func apiTrozo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	i := int(atoi64(r.URL.Query().Get("i")))
-	faltan, nombre, err := s.escribirTrozo(i, r.Body)
+	faltan, nombre, err := s.escribirTrozo(i, r.Body, r.URL.Query().Get("crc"))
 	if err == errPerdida {
 		jsonErr(w, 404, "no-existe")
 		return
