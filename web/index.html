@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=4.0.0">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.0">
+<link rel="icon" type="image/png" href="/icono.png?v=4.0.1">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -186,7 +186,8 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 .chip-red[aria-pressed=true]{border-color:var(--acc);background:rgba(108,92,231,.14)}
 .chip-red .nuevo{font-size:10.5px;font-weight:600;color:var(--cian);letter-spacing:.04em;text-transform:uppercase}
 details.cable{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-details.cable summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--cian);list-style:none}
+details.cable summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--cian);list-style:none;display:flex;align-items:center;gap:8px}
+details.cable .rayo{width:18px;height:18px;flex-shrink:0}
 details.cable summary::-webkit-details-marker{display:none}
 details.cable ol{margin:10px 0 8px;padding-left:20px;font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
 details.cable p{margin:0;line-height:1.5}
@@ -314,7 +315,7 @@ details.cable p{margin:0;line-height:1.5}
         <div class="chips-red" id="chipsRed"></div>
       </div>
       <details class="cable">
-        <summary data-t="cableT"></summary>
+        <summary><svg class="rayo" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z" fill="rgba(34,211,238,.18)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="cableT"></span></summary>
         <ol>
           <li data-t="cable1"></li>
           <li data-t="cable2"></li>
@@ -391,7 +392,7 @@ const TXT = {
     compartirTexto: 'Compartir texto', textoPh: 'Pega un texto o un enlace para tenerlo en tus otros dispositivos', copiar: 'Copiar', copiado: 'Copiado', de: 'de {x}',
     enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
     conectarPor: 'Conectar por', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Más rápido',
-    cableT: '⚡ Más rápido: por cable USB (Android)', cable1: 'Conecta el móvil al ordenador con el cable USB.',
+    cableT: 'Más rápido: por cable USB (Android)', cable1: 'Conecta el móvil al ordenador con el cable USB.',
     cable2: 'En el móvil, abre Ajustes y activa “Compartir conexión por USB” (también llamado “Anclaje de USB”).',
     cable3: 'Aquí aparecerá una conexión nueva por cable: elígela y escanea el QR. La primera vez, el móvil se conectará como un dispositivo nuevo.',
     cableNota: 'Para no gastar datos, desactiva los datos móviles mientras lo usas. Los archivos no salen a internet.',
@@ -419,7 +420,7 @@ const TXT = {
     compartirTexto: 'Share text', textoPh: 'Paste some text or a link to have it on your other devices', copiar: 'Copy', copiado: 'Copied', de: 'from {x}',
     enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
     conectarPor: 'Connect via', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Faster',
-    cableT: '⚡ Faster: via USB cable (Android)', cable1: 'Connect your phone to the computer with the USB cable.',
+    cableT: 'Faster: via USB cable (Android)', cable1: 'Connect your phone to the computer with the USB cable.',
     cable2: 'On your phone, open Settings and turn on “USB tethering”.',
     cable3: 'A new cable connection will appear here: choose it and scan the QR code. The first time, your phone will connect as a new device.',
     cableNota: 'To avoid using mobile data, turn mobile data off while you use it. Your files never go online.',
