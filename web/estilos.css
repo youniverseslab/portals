@@ -82,6 +82,7 @@ body.pc main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
 .tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
 .tr .n{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .m{font-family:var(--mono);font-size:12px;color:var(--sub);white-space:nowrap}
+.tr.mal .m{white-space:normal;text-align:right;color:var(--err);font-family:inherit}
 .barra{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .barra i{display:block;height:100%;width:0;background:var(--acc);border-radius:2px;transition:width .2s}
 .tr.ok .barra i{background:var(--ok)}

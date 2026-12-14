@@ -1,5 +1,5 @@
 // Portals: pasa fotos, vídeos y archivos entre tus dispositivos por tu red.
-// Sin cables, sin nube y sin cuentas. Un solo ejecutable, sin dependencias.
+// Sin nube y sin cuentas. Un solo ejecutable, sin dependencias.
 package main
 
 import (

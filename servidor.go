@@ -10,6 +10,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
+	"errors"
 	"io"
 	"io/fs"
 	"math/big"
@@ -17,6 +18,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -305,7 +307,7 @@ func apiCrearSubida(w http.ResponseWriter, r *http.Request) {
 	}
 	s, err := crearSubida(d.Nombre, d.Tam, d.Trozo, nombreOrigen(r))
 	if err != nil {
-		jsonErr(w, 500, err.Error())
+		jsonErr(w, codigoHTTP(err), motivoDe(err))
 		return
 	}
 	jsonResp(w, map[string]any{"id": s.ID, "trozo": s.Trozo, "pendientes": s.pendientes()})
@@ -330,6 +332,11 @@ func apiTrozo(w http.ResponseWriter, r *http.Request) {
 	faltan, nombre, err := s.escribirTrozo(i, r.Body, r.URL.Query().Get("crc"))
 	if err == errPerdida {
 		jsonErr(w, 404, "no-existe")
+		return
+	}
+	var disco errDisco
+	if errors.As(err, &disco) {
+		jsonErr(w, codigoHTTP(err), disco.motivo)
 		return
 	}
 	if err != nil {
@@ -619,21 +626,52 @@ var cert struct {
 }
 
 // certificado crea (y guarda) un certificado propio. Se rehace si cambia la IP.
+// direccionesPropias: la IP elegida y las de todas las redes del ordenador.
+func direccionesPropias() []string {
+	out := []string{ipElegida()}
+	for _, r := range redes() {
+		if r.IP != out[0] {
+			out = append(out, r.IP)
+		}
+	}
+	sort.Strings(out[1:])
+	return out
+}
+
+func ipsDe(l []string) []net.IP {
+	out := []net.IP{}
+	for _, s := range l {
+		if ip := net.ParseIP(s); ip != nil {
+			out = append(out, ip)
+		}
+	}
+	return out
+}
+
 func certificado(*tls.ClientHelloInfo) (*tls.Certificate, error) {
 	cert.Lock()
 	defer cert.Unlock()
-	ip := ipElegida()
+	// Un solo certificado para todas las direcciones del ordenador (Wi‑Fi, cable…),
+	// así cambiar de conexión no obliga a aceptar otro aviso del navegador.
+	ips := direccionesPropias()
+	ip := strings.Join(ips, ",")
 	if cert.c != nil && cert.ip == ip {
 		return cert.c, nil
 	}
 	rc, rk := filepath.Join(dirDatos, "portals-cert.pem"), filepath.Join(dirDatos, "portals-clave.pem")
 	if c, err := tls.LoadX509KeyPair(rc, rk); err == nil {
 		if x, err := x509.ParseCertificate(c.Certificate[0]); err == nil && x.NotAfter.After(time.Now()) {
+			tiene := map[string]bool{}
 			for _, i := range x.IPAddresses {
-				if i.String() == ip {
-					cert.c, cert.ip = &c, ip
-					return cert.c, nil
-				}
+				tiene[i.String()] = true
+			}
+			todas := true
+			for _, i := range ips {
+				todas = todas && tiene[i]
+			}
+			if todas {
+				cert.c, cert.ip = &c, ip
+				return cert.c, nil
 			}
 		}
 	}
@@ -651,7 +689,7 @@ func certificado(*tls.ClientHelloInfo) (*tls.Certificate, error) {
 		KeyUsage:     x509.KeyUsageDigitalSignature,
 		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		DNSNames:     []string{host, host + ".local", "localhost"},
-		IPAddresses:  []net.IP{net.ParseIP(ip), net.ParseIP("127.0.0.1")},
+		IPAddresses:  ipsDe(append(ips, "127.0.0.1")),
 	}
 	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &clave.PublicKey, clave)
 	if err != nil {

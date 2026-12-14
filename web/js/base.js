@@ -52,6 +52,13 @@ function iconoArchivo(nombre, alto) {
   return span;
 }
 const icono = n => { const e = ext(n); return AUD.includes(e) ? 'i-audio' : ZIP.includes(e) ? 'i-zip' : 'i-doc'; };
+// Velocidad de los últimos 3 segundos, a partir de muestras [momento, bytes].
+function velocidad(muestras, valor) {
+  const ahora = performance.now();
+  muestras.push([ahora, valor]); while (muestras.length > 2 && ahora - muestras[0][0] > 3000) muestras.shift();
+  const dt = (ahora - muestras[0][0]) / 1000; return dt > .4 ? (valor - muestras[0][1]) / dt : 0;
+}
+const duracion = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
 const post = (u, d) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d || {}) });
 function aviso(txt, ms) { const t = el('div', { class: 'toast aparece', role: 'status' }, txt); document.body.append(t); setTimeout(() => t.remove(), ms || 2600); }
 function copiar(texto, boton) {

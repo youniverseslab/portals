@@ -114,6 +114,13 @@ try:
         ok(not glob.glob(os.path.join(rec, ".portals-*")) and len(glob.glob(os.path.join(rec, "video*"))) == 1, "al cancelar no queda nada a medias")
         cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1})
 
+        # El ordenador sin espacio: el móvil lo explica y no reintenta sin fin.
+        m.route("**/api/subida", lambda r: r.fulfill(status=507, content_type="application/json", body='{"error":"sin-espacio"}') if r.request.method == "POST" else r.continue_())
+        m.set_input_files("#entrada", os.path.join(datos, "foto.jpg"))
+        m.wait_for_timeout(1500)
+        ok("espacio" in m.inner_text("#transf .tr .m"), "sin espacio en el ordenador: lo explica")
+        m.unroute("**/api/subida")
+
         m.click("[role=tab][data-tab=texto]")
         m.fill("#nuevoTexto", "hola desde el móvil")
         m.click("#enviarTexto")

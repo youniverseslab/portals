@@ -196,14 +196,18 @@ func crearSubida(nombre string, tam, trozo int64, origen string) (*subida, error
 	id := strings.NewReplacer("-", "x", "_", "y").Replace(aleatorio(12))
 	s := &subida{ID: id, Nombre: nombreSeguro(nombre), Tam: tam, Trozo: trozo, Origen: origen, Toque: time.Now(),
 		Ruta: filepath.Join(carpetaRecibidos(), ".portals-"+id+".parte"), recibidos: make([]bool, n), faltan: n}
+	// La carpeta puede haber desaparecido (p. ej. un disco que se desenchufó).
+	if err := os.MkdirAll(carpetaRecibidos(), 0o755); err != nil {
+		return nil, errDisco{errSinCarpeta, err}
+	}
 	f, err := os.Create(s.Ruta)
 	if err != nil {
-		return nil, err
+		return nil, errorDeDisco(err)
 	}
-	if err = f.Truncate(tam); err != nil {
+	if err = f.Truncate(tam); err != nil { // reserva el espacio: si no cabe, se sabe ya
 		f.Close()
 		os.Remove(s.Ruta)
-		return nil, err
+		return nil, errorDeDisco(err)
 	}
 	s.archivo = f
 	subidasMu.Lock()
@@ -273,7 +277,11 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader, huella string) (int, str
 		esperado = 0
 	}
 	h := crc32.NewIEEE()
-	n, err := io.CopyBuffer(io.NewOffsetWriter(s.archivo, inicio), io.TeeReader(io.LimitReader(cuerpo, esperado), h), make([]byte, 4<<20))
+	dst := &escritorVigilado{w: io.NewOffsetWriter(s.archivo, inicio)}
+	n, err := io.CopyBuffer(dst, io.TeeReader(io.LimitReader(cuerpo, esperado), h), make([]byte, 4<<20))
+	if dst.err != nil { // falló el disco, no la red
+		return 0, "", errorDeDisco(dst.err)
+	}
 	if err != nil || n != esperado {
 		return 0, "", errors.New("trozo incompleto")
 	}
@@ -314,6 +322,20 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader, huella string) (int, str
 	})
 	avisarRecibido(s.Origen, final)
 	return 0, final, nil
+}
+
+// escritorVigilado recuerda si el error vino de escribir en el disco.
+type escritorVigilado struct {
+	w   io.Writer
+	err error
+}
+
+func (e *escritorVigilado) Write(p []byte) (int, error) {
+	n, err := e.w.Write(p)
+	if err != nil {
+		e.err = err
+	}
+	return n, err
 }
 
 var (

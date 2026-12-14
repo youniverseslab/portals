@@ -2,6 +2,8 @@
 /* ---------------- envíos reanudables ---------------- */
 // Clave con la que se guarda en el móvil cada envío a medias (para reanudarlo).
 const PREFIJO_SUBIDA = 'portals:subida4:', claveSubida = f => `${PREFIJO_SUBIDA}${f.name}:${f.size}:${f.lastModified}`;
+// Problemas del ordenador al guardar: no se arreglan reintentando.
+const MOTIVOS_DISCO = ['sin-espacio', 'sin-carpeta', 'sin-permiso'];
 const TROZO = 8 * 1024 * 1024, PARALELO = 5, TROZOS_A_LA_VEZ = 5, MAX_EN_VUELO = 5;
 // Huella CRC32 de cada trozo: el ordenador la comprueba y, si algo no cuadra, se reenvía.
 const TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -66,7 +68,7 @@ async function subir(it) {
   if (!id) {
     const r = await post('/api/subida', { nombre: f.name, tam: f.size, trozo: TROZO });
     if (r.status === 401) { mostrarEmparejar(); throw new Error('acceso'); }
-    if (!r.ok) throw new Error('crear');
+    if (!r.ok) { const j = await r.json().catch(() => ({})); it.motivo = MOTIVOS_DISCO.includes(j.error) ? j.error : null; throw new Error('crear'); }
     const j = await r.json(); id = j.id; trozo = j.trozo; pendientes = j.pendientes;
     try { localStorage.setItem(clave, id); } catch (e) {}
   }
@@ -126,6 +128,7 @@ async function subir(it) {
         if (r.status === 200) { hechos += largo(i); intentos = 0; it.trozosOk++; if (it.estado === 'espera') { it.estado = 'enviando'; pintarTransferencias(); } if (r.j.fin) fin = r.j.nombre; progreso(); }
         else if (r.status === 404) { fatal = 'perdida'; }
         else if (r.status === 401) { fatal = 'acceso'; }
+        else if (r.status === 507 || ['sin-carpeta', 'sin-permiso'].includes(r.j.error)) { fatal = r.j.error || 'sin-espacio'; }
         else throw new Error('servidor');
       } catch (e) {
         delete enCurso[i]; reintentos.push(t);
@@ -141,7 +144,11 @@ async function subir(it) {
   if (it.parar && !fin) return terminarParada(it, id, clave);
   it.parar = null;
   if (fatal === 'acceso') { mostrarEmparejar(); throw new Error('acceso'); }
-  if (fatal) { try { localStorage.removeItem(clave); } catch (e) {} throw new Error(fatal); }
+  if (fatal) {
+    try { localStorage.removeItem(clave); } catch (e) {}
+    if (MOTIVOS_DISCO.includes(fatal)) { it.motivo = fatal; fetch('/api/subida/' + id, { method: 'DELETE' }).catch(() => {}); } // libera lo ocupado
+    throw new Error(fatal);
+  }
   if (!fin) { // por si el último aviso de "terminado" se perdió
     const r = await fetch('/api/subida/' + id).catch(() => null);
     if (r && r.ok) fin = (await r.json()).nombre;
@@ -186,16 +193,11 @@ function avisoLento(it) {
   if (s < 8 || it.f.size < 50e6) return;
   if ((it.enviado - it.base) / s < 4e6) { avisoLentoDado = true; aviso(T('lento'), 8000); }
 }
-function velocidadAhora(it) {
-  const ahora = performance.now(), m = it.muestras || (it.muestras = []);
-  m.push([ahora, it.enviado]); while (m.length > 2 && ahora - m[0][0] > 3000) m.shift();
-  const dt = (ahora - m[0][0]) / 1000; return dt > .4 ? (it.enviado - m[0][1]) / dt : 0;
-}
-const duracion = s => s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
+const velocidadAhora = it => velocidad(it.muestras || (it.muestras = []), it.enviado);
 function textoFila(it) {
   if (it.estado === 'cola') return T('enCola') + ' · ' + fmt(it.f.size);
   if (it.estado === 'ok') { const s = ((it.tFin || performance.now()) - it.t0) / 1000; return `${T('enviado')} · ${fmt(it.f.size)}` + (s > 1 ? ` · ${duracion(s)}` : ''); }
-  if (it.estado === 'mal') return T('fallo');
+  if (it.estado === 'mal') return it.motivo ? T('motivo-' + it.motivo) : T('fallo');
   if (it.estado === 'espera') return T('reconectando');
   if (it.estado === 'pausa') return `${T('enPausa')} · ${Math.floor(it.enviado / Math.max(1, it.f.size) * 100)}%`;
   if (it.parar) return T(it.parar === 'cancelar' ? 'cancelando' : 'pausando');
@@ -234,7 +236,7 @@ function actualizarFila(it) {
 function pintarTransferencias() {
   const c = $('#transf'); c.innerHTML = '';
   for (const it of envios) {
-    const extra = it.estado === 'mal' ? el('button', { class: 'btn', type: 'button', style: 'grid-column:1/-1;justify-self:start', onclick: () => { it.estado = 'cola'; cola.push(it); bombear(); pintarTransferencias(); } }, T('reintentar')) : null;
+    const extra = it.estado === 'mal' ? el('button', { class: 'btn', type: 'button', style: 'grid-column:1/-1;justify-self:start', onclick: () => { it.estado = 'cola'; it.motivo = null; cola.push(it); bombear(); pintarTransferencias(); } }, T('reintentar')) : null;
     const acc = el('div', { class: 'acc' }, el('button', { type: 'button', 'aria-expanded': String(!!it.abierto), onclick: () => { it.abierto = !it.abierto; pintarTransferencias(); } }, T(it.abierto ? 'ocultarDet' : 'verDet')));
     if (['cola', 'enviando', 'espera'].includes(it.estado) && !it.parar) acc.append(el('button', { type: 'button', onclick: () => pararEnvio(it, 'pausa') }, T('pausar')));
     if (it.estado === 'pausa') acc.append(el('button', { type: 'button', onclick: () => reanudarEnvio(it) }, T('reanudar')));

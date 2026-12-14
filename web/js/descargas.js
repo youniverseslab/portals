@@ -3,11 +3,8 @@
 let bajadas = [], vigilaHasta = 0, relojBajadas = null;
 const muestrasBajada = {};
 function ponerDescargas(lista) {
-  const ahora = performance.now();
   for (const b of lista) {
-    const m = muestrasBajada[b.id] || (muestrasBajada[b.id] = []);
-    m.push([ahora, b.enviado]); while (m.length > 2 && ahora - m[0][0] > 3000) m.shift();
-    const dt = (ahora - m[0][0]) / 1000; b.v = dt > .4 ? (b.enviado - m[0][1]) / dt : 0;
+    b.v = velocidad(muestrasBajada[b.id] || (muestrasBajada[b.id] = []), b.enviado);
   }
   bajadas = lista; pintarBajadas();
   if (bajadas.some(b => b.estado === 'bajando' || b.estado === 'pausa') || Date.now() < vigilaHasta) vigilarDescargas();

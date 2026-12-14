@@ -48,6 +48,14 @@ func preparar(t *testing.T) http.Handler {
 	saltos.m = map[string]salto{}
 	saltos.Unlock()
 	mkdir(t, carpetaRecibidos())
+	// Cerrar los envíos que queden a medias: en Windows no se borra un archivo abierto.
+	t.Cleanup(func() {
+		subidasMu.Lock()
+		defer subidasMu.Unlock()
+		for _, s := range subidas {
+			s.archivo.Close()
+		}
+	})
 	return cabeceras(rutas())
 }
 
