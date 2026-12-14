@@ -63,13 +63,17 @@ func consumirCodigo(c string) bool {
 
 func urlEmparejar() string {
 	c, _ := codigoActual()
-	esq := "http"
-	cfgMu.Lock()
-	if cfg.HTTPS {
-		esq = "https"
+	return origenElegido() + "/?c=" + c
+}
+
+// ponerCookie deja en el navegador la llave del dispositivo. Si se recuerdan
+// los dispositivos, dura años; si no, hasta cerrar el navegador.
+func ponerCookie(w http.ResponseWriter, token string, recordar bool) {
+	c := &http.Cookie{Name: cookieNombre, Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}
+	if recordar {
+		c.MaxAge = 10 * 365 * 24 * 3600
 	}
-	cfgMu.Unlock()
-	return fmt.Sprintf("%s://%s:%d/?c=%s", esq, ipElegida(), puerto, c)
+	http.SetCookie(w, c)
 }
 
 func nombreDeUA(ua string) string {
@@ -104,16 +108,14 @@ func alta(w http.ResponseWriter, r *http.Request) string {
 	if d := mismoAparato(r); d != nil {
 		d.Otros = append(d.Otros, hashToken(token))
 		d.Visto = time.Now()
+		d.ViaIP = ipDeLlegada(r)
+		d.anotar(r)
 		nombre, recordar := d.Nombre, !d.Temporal
 		if recordar {
 			guardarConfig()
 		}
 		cfgMu.Unlock()
-		c := &http.Cookie{Name: cookieNombre, Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}
-		if recordar {
-			c.MaxAge = 10 * 365 * 24 * 3600
-		}
-		http.SetCookie(w, c)
+		ponerCookie(w, token, recordar)
 		return nombre
 	}
 	nombre := base
@@ -121,6 +123,7 @@ func alta(w http.ResponseWriter, r *http.Request) string {
 		nombre = fmt.Sprintf("%s %d", base, n)
 	}
 	d := Dispositivo{ID: aleatorio(6), Nombre: nombre, Hash: hashToken(token), Alta: time.Now(), Visto: time.Now(), UA: r.UserAgent(), ViaIP: ipDeLlegada(r)}
+	d.anotar(r)
 	recordar := !cfg.NoRecordar
 	if recordar {
 		cfg.Dispositivos = append(cfg.Dispositivos, d)
@@ -131,11 +134,7 @@ func alta(w http.ResponseWriter, r *http.Request) string {
 	}
 	cfgMu.Unlock()
 
-	c := &http.Cookie{Name: cookieNombre, Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}
-	if recordar {
-		c.MaxAge = 10 * 365 * 24 * 3600
-	}
-	http.SetCookie(w, c)
+	ponerCookie(w, token, recordar)
 	notificar(t("Nuevo dispositivo conectado", "New device connected"), nombre)
 	return nombre
 }
@@ -179,6 +178,7 @@ func quien(r *http.Request) (local bool, d *Dispositivo) {
 			if esSuyo(&lista[i], h) {
 				lista[i].Visto = time.Now()
 				lista[i].ViaIP = via
+				lista[i].anotar(r)
 				cp := lista[i]
 				return false, &cp
 			}
@@ -303,7 +303,9 @@ func mismoAparato(r *http.Request) *Dispositivo {
 	for _, lista := range [][]Dispositivo{cfg.Dispositivos, temporales} {
 		for i := range lista {
 			d := &lista[i]
-			if d.UA == ua && d.ViaIP != "" && d.ViaIP != via && time.Since(d.Visto) < 3*time.Minute {
+			// Si por esta misma red ya llegó desde otra dirección, es otro aparato.
+			otraDireccion := d.desde[via] != "" && d.desde[via] != ipRemota(r)
+			if d.UA == ua && d.ViaIP != "" && d.ViaIP != via && time.Since(d.Visto) < 3*time.Minute && !otraDireccion {
 				if mejor != nil { // dos candidatos: mejor no adivinar
 					return nil
 				}
@@ -322,4 +324,17 @@ func viaDe(ip string, rs []Red) string {
 		}
 	}
 	return ""
+}
+
+// anotar recuerda desde qué dirección llega el aparato por cada red del ordenador.
+func (d *Dispositivo) anotar(r *http.Request) {
+	if d.desde == nil {
+		d.desde = map[string]string{}
+	}
+	d.desde[ipDeLlegada(r)] = ipRemota(r)
+}
+
+func ipRemota(r *http.Request) string {
+	h, _, _ := net.SplitHostPort(r.RemoteAddr)
+	return h
 }

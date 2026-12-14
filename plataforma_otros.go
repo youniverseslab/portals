@@ -59,6 +59,9 @@ func comillasAS(s string) string {
 }
 
 func notificar(titulo, texto string) {
+	if silencio {
+		return
+	}
 	switch runtime.GOOS {
 	case "darwin":
 		exec.Command("osascript", "-e", "display notification "+comillasAS(texto)+" with title \"Portals\" subtitle "+comillasAS(titulo)).Start()

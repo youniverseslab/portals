@@ -1,0 +1,65 @@
+name: Publicar versión
+
+# Al subir una etiqueta vX.Y.Z (o publicar una versión desde GitHub), compila
+# Portals para todos los sistemas y adjunta los archivos a la versión, con los
+# nombres que usan los botones de descarga de la web.
+
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: "Etiqueta de la versión (por ejemplo v4.5.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.etiqueta || github.ref }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Versión
+        id: v
+        run: |
+          ETQ="${{ github.event.inputs.etiqueta || github.event.release.tag_name || github.ref_name }}"
+          VER="${ETQ#v}"
+          grep -q "const version = \"$VER\"" main.go || { echo "La etiqueta $ETQ no coincide con la versión de main.go"; exit 1; }
+          echo "etiqueta=$ETQ" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+      - name: Pruebas
+        run: go test -count=1 ./...
+      - name: Compilar
+        run: |
+          V=${{ steps.v.outputs.version }}
+          python3 build/syso.py build/portals.ico rsrc_windows_amd64.syso "$V"
+          mkdir -p dist && cd dist
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o Portals.exe ..
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o Portals-Mac-AppleSilicon ..
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o Portals-Mac-Intel ..
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o Portals-Linux ..
+          chmod +x Portals-Mac-* Portals-Linux
+          zip -q -X Portals-todos-los-sistemas.zip Portals.exe Portals-Mac-AppleSilicon Portals-Mac-Intel Portals-Linux
+          sha256sum Portals.exe Portals-todos-los-sistemas.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ETQ=${{ steps.v.outputs.etiqueta }}
+          cd dist
+          if gh release view "$ETQ" >/dev/null 2>&1; then
+            gh release upload "$ETQ" Portals.exe Portals-todos-los-sistemas.zip SHA256SUMS.txt --clobber
+          else
+            gh release create "$ETQ" Portals.exe Portals-todos-los-sistemas.zip SHA256SUMS.txt \
+              --title "Portals ${{ steps.v.outputs.version }}" --generate-notes
+          fi

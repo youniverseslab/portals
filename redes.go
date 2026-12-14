@@ -90,7 +90,7 @@ func ipElegida() string {
 			}
 		}
 	}
-	return ipLocal()
+	return ipSalida()
 }
 
 // redActiva devuelve el nombre de la red por la que se está conectando ahora.

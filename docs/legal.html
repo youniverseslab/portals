@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacidad y términos · Portals</title>
 <meta name="theme-color" content="#0A0C16">
-<link rel="icon" type="image/png" href="icono.png?v=4.0.0">
+<link rel="icon" type="image/png" href="icono.png?v=4.4.0">
 <style>
 @font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url(geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -57,10 +57,12 @@ html[lang=es] [data-idi=es],html[lang=en] [data-idi=en]{display:block}
   <h2>Qué hace Portals con tus datos</h2>
   <ul>
     <li><strong>Tus archivos</strong> viajan solo dentro de tu red, del dispositivo que los envía al ordenador donde está abierto Portals. No pasan por internet ni por ningún servidor de Portals, porque no existe ninguno.</li>
-    <li><strong>En tu ordenador</strong> se guardan los archivos recibidos, en la carpeta que elijas, y un archivo de configuración con tus ajustes y la lista de dispositivos conectados: su nombre, la fecha en que se conectaron y una huella cifrada de su llave, nunca la llave en sí. Si activas el cifrado, también se guarda allí un certificado propio.</li>
-    <li><strong>En tus dispositivos</strong>, el navegador guarda una cookie con la llave de ese dispositivo, para no tener que volver a escanear el QR, el idioma que elijas y, mientras dura un envío, una referencia para poder reanudarlo si se corta.</li>
+    <li><strong>En tu ordenador</strong> se guardan los archivos recibidos, en la carpeta que elijas, y un archivo de configuración con tus ajustes y la lista de dispositivos conectados: su nombre, la fecha en que se conectaron, la identificación de su navegador (para reconocer el mismo aparato si se conecta por otra vía, como el cable) y una huella cifrada de su llave, nunca la llave en sí. Si activas el cifrado, también se guarda allí un certificado propio.</li>
+    <li><strong>En tus dispositivos</strong>, el navegador guarda una cookie con la llave de ese dispositivo, para no tener que volver a escanear el QR, el idioma que elijas y, mientras dura un envío, una referencia para poder reanudarlo si se corta o se pausa.</li>
+    <li><strong>Al cambiar de conexión</strong> (por ejemplo, del Wi‑Fi al cable), la página usa un vale temporal de un solo uso para seguir conectada sin volver a escanear el QR. Caduca en pocos minutos y solo funciona con tu ordenador.</li>
+    <li><strong>La cámara y el micrófono</strong> solo se usan cuando tú pulsas Foto, Vídeo o Audio. Lo que grabes se queda en tu móvil hasta que se envía a tu ordenador, como cualquier otro archivo, y nunca sale de tu red.</li>
     <li><strong>Las carpetas, discos y tarjetas</strong> que compartas, y las tarjetas SD o pendrives que conectes, solo se pueden ver y descargar: ningún dispositivo puede cambiar ni borrar nada en ellos.</li>
-    <li><strong>El portapapeles compartido</strong> solo se guarda en la memoria del ordenador mientras Portals está abierto, y se borra al cerrarlo.</li>
+    <li><strong>El portapapeles compartido</strong> y la lista de descargas en curso solo se guardan en la memoria del ordenador mientras Portals está abierto, y se borran al cerrarlo.</li>
     <li>Portals <strong>no envía nada a internet</strong>: ni estadísticas, ni informes de errores, ni comprobaciones de actualizaciones.</li>
   </ul>
   <p>Puedes borrarlo todo en cualquier momento: olvida los dispositivos desde Portals, borra la carpeta de recibidos y elimina el programa con su archivo de configuración.</p>
@@ -93,10 +95,12 @@ html[lang=es] [data-idi=es],html[lang=en] [data-idi=en]{display:block}
   <h2>What Portals does with your data</h2>
   <ul>
     <li><strong>Your files</strong> only travel within your network, from the sending device to the computer where Portals is open. They never go through the internet or any Portals server, because there isn’t one.</li>
-    <li><strong>On your computer</strong>, Portals stores the files you receive, in the folder you choose, and a settings file with your preferences and the list of connected devices: their name, when they connected and a hashed fingerprint of their key, never the key itself. If you turn on encryption, its own certificate is stored there too.</li>
-    <li><strong>On your devices</strong>, the browser keeps a cookie with that device’s key, so you don’t have to scan the QR code again, your language choice and, while a transfer is in progress, a reference to resume it if it’s interrupted.</li>
+    <li><strong>On your computer</strong>, Portals stores the files you receive, in the folder you choose, and a settings file with your preferences and the list of connected devices: their name, when they connected, their browser identification (to recognise the same device when it connects another way, such as by cable) and a hashed fingerprint of their key, never the key itself. If you turn on encryption, its own certificate is stored there too.</li>
+    <li><strong>On your devices</strong>, the browser keeps a cookie with that device’s key, so you don’t have to scan the QR code again, your language choice and, while a transfer is in progress, a reference to resume it if it’s interrupted or paused.</li>
+    <li><strong>When switching connection</strong> (for example, from Wi‑Fi to cable), the page uses a temporary, single‑use pass to stay connected without scanning the QR code again. It expires within minutes and only works with your computer.</li>
+    <li><strong>The camera and microphone</strong> are only used when you tap Photo, Video or Audio. What you record stays on your phone until it’s sent to your computer, like any other file, and never leaves your network.</li>
     <li><strong>Folders, drives and cards</strong> you share, and SD cards or USB drives you plug in, can only be viewed and downloaded: no device can change or delete anything on them.</li>
-    <li><strong>The shared clipboard</strong> is only kept in the computer’s memory while Portals is open, and is cleared when you close it.</li>
+    <li><strong>The shared clipboard</strong> and the list of downloads in progress are only kept in the computer’s memory while Portals is open, and are cleared when you close it.</li>
     <li>Portals <strong>sends nothing to the internet</strong>: no analytics, no crash reports, no update checks.</li>
   </ul>
   <p>You can delete everything at any time: forget your devices in Portals, delete the received folder and remove the program along with its settings file.</p>

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -35,6 +36,16 @@ func rutas() http.Handler {
 			http.ServeFileFS(w, r, estaticos, f)
 		})
 	}
+	// Estilos y código de la página (la versión va en el enlace, así que se pueden guardar en caché).
+	m.HandleFunc("GET /estilos.css", estatico(estaticos, "estilos.css"))
+	m.HandleFunc("GET /js/{f}", func(w http.ResponseWriter, r *http.Request) {
+		f := r.PathValue("f")
+		if !strings.HasSuffix(f, ".js") || strings.ContainsAny(f, "/\\") {
+			http.NotFound(w, r)
+			return
+		}
+		estatico(estaticos, "js/"+f)(w, r)
+	})
 	m.HandleFunc("GET /apple-touch-icon.png", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, estaticos, "icono.png") })
 	m.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, estaticos, "icono.png") })
 	m.HandleFunc("GET /manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
@@ -143,6 +154,17 @@ func rutas() http.Handler {
 	return cabeceras(m)
 }
 
+func estatico(fsys fs.FS, nombre string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, err := fs.Stat(fsys, nombre); err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "public, max-age=604800")
+		http.ServeFileFS(w, r, fsys, nombre)
+	}
+}
+
 func cabeceras(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Frame-Options", "DENY")
@@ -190,11 +212,7 @@ func soloPC(h http.HandlerFunc) http.HandlerFunc {
 func paginaPrincipal(w http.ResponseWriter, r *http.Request) {
 	if v := r.URL.Query().Get("s"); v != "" { // llega desde la otra conexión del mismo dispositivo
 		if tok := usarSalto(v); tok != "" {
-			c := &http.Cookie{Name: cookieNombre, Value: tok, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}
-			if dispositivoGuardado(tok) {
-				c.MaxAge = 10 * 365 * 24 * 3600
-			}
-			http.SetCookie(w, c)
+			ponerCookie(w, tok, dispositivoGuardado(tok))
 		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
@@ -213,9 +231,10 @@ func paginaPrincipal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	b, _ := web.ReadFile("web/index.html")
+	b = bytes.ReplaceAll(b, []byte("{{v}}"), []byte(version)) // la versión en los enlaces evita archivos viejos en caché
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' "+strings.Join(salidas(), " ")+"; frame-ancestors 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; manifest-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self' "+strings.Join(salidas(), " ")+"; frame-ancestors 'none'")
 	w.Write(b)
 }
 

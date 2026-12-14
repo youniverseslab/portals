@@ -25,19 +25,23 @@ import (
 
 const version = "4.4.0"
 
+// silencio desactiva los avisos del sistema (en las pruebas automáticas).
+var silencio bool
+
 //go:embed web/*
 var web embed.FS
 
 type Dispositivo struct {
-	ID       string    `json:"id"`
-	Nombre   string    `json:"nombre"`
-	Hash     string    `json:"hash"`
-	Alta     time.Time `json:"alta"`
-	Visto    time.Time `json:"visto"`
-	Temporal bool      `json:"-"`
-	Otros    []string  `json:"otros,omitempty"` // el mismo aparato emparejado por otra conexión
-	UA       string    `json:"ua,omitempty"`
-	ViaIP    string    `json:"-"` // dirección del ordenador por la que llegó la última vez
+	ID       string            `json:"id"`
+	Nombre   string            `json:"nombre"`
+	Hash     string            `json:"hash"`
+	Alta     time.Time         `json:"alta"`
+	Visto    time.Time         `json:"visto"`
+	Temporal bool              `json:"-"`
+	Otros    []string          `json:"otros,omitempty"` // el mismo aparato emparejado por otra conexión
+	UA       string            `json:"ua,omitempty"`
+	ViaIP    string            `json:"-"` // dirección del ordenador por la que llegó la última vez
+	desde    map[string]string // por cada dirección del ordenador, desde qué dirección llegó
 }
 
 type Config struct {
@@ -84,7 +88,8 @@ func hashToken(t string) string {
 	return hex.EncodeToString(h[:])
 }
 
-func ipLocal() string {
+// ipSalida: la IP con la que este ordenador sale a la red (si no se ha elegido otra).
+func ipSalida() string {
 	c, err := net.Dial("udp", "10.255.255.255:1")
 	if err != nil {
 		return "127.0.0.1"

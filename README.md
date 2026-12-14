@@ -1,8 +1,8 @@
 # Portals
 
-**Abre un portal entre tus dispositivos.** Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, incluso sin Wi‑Fi ni internet. Sin cables, sin nube y sin cuentas. Gratis.
+**Abre un portal entre tus dispositivos.** Pasa fotos, vídeos y archivos del móvil al ordenador, y al revés, incluso sin Wi‑Fi ni internet. Sin nube, sin cuentas y sin instalar nada en el móvil. Gratis.
 
-*Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, even without Wi‑Fi or internet. No cables, no cloud, no accounts. Free.*
+*Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, even without Wi‑Fi or internet. No cloud, no accounts and nothing to install on your phone. Free.*
 
 👉 **https://youniversesvideo.github.io/portals/**
 
@@ -20,13 +20,13 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 ## Cómo funciona
 
 1. **Abre Portals** en el ordenador. Aparece su icono junto al reloj y una página con un código QR.
-2. **Escanea el QR** con el móvil, que tiene que estar conectado a la misma Wi‑Fi. Ese móvil queda recordado.
+2. **Escanea el QR** con el móvil, conectado a la misma Wi‑Fi o por cable. Ese móvil queda recordado.
 3. **Envía** archivos desde cualquiera de los dos.
 
 ## Qué incluye
 
 - Archivos de cualquier tipo y tamaño, sin compresión, enviando varios trozos a la vez. Cada trozo se comprueba al llegar (CRC32) y se reenvía si algo no cuadra, así que el archivo llega idéntico.
-- Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido.
+- Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido: más de 40 MB/s. Eliges la conexión en el ordenador y el móvil se pasa solo.
 - Tarjetas SD y pendrives: aparecen solos en tus dispositivos, con miniaturas de las fotos de cámara (JPG y RAW de Canon CR2/CR3).
 - Botones de Foto, Vídeo y Audio en el móvil: haz la foto, graba el vídeo o una nota de voz y se envía al momento.
 - Pausa, reanuda o cancela cualquier envío o descarga, con detalles en directo (velocidad, tiempo restante, trozos verificados).
@@ -44,6 +44,7 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 - Cada código QR vale una sola vez y caduca a los 5 minutos.
 - Cada dispositivo tiene su propia llave, y se puede olvidar en cualquier momento.
 - Hay una opción de conexión cifrada (HTTPS) para redes Wi‑Fi públicas.
+- La cámara y el micrófono solo se usan cuando pulsas Foto, Vídeo o Audio.
 
 ## Preguntas frecuentes
 
@@ -52,6 +53,8 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 **¿Tiene que estar encendido el ordenador?** Sí. Portals no guarda nada en ningún servidor, así que el ordenador tiene que estar encendido y con Portals abierto.
 
 **¿Funciona con varios dispositivos?** Sí. Se pueden conectar todos los que quieras.
+
+**¿Puedo grabar un audio?** Sí, con el botón Audio del móvil. Con la conexión cifrada activada se graba dentro de Portals; si no, se abre la grabadora del móvil.
 
 ## Código
 

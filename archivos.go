@@ -19,6 +19,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 var invalidos = regexp.MustCompile(`[\x00-\x1f<>:"|?*/\\]`)
@@ -38,10 +39,23 @@ func nombreSeguro(n string) string {
 		if len(ext) > 20 {
 			ext = ""
 		}
-		n = n[:200-len(ext)] + ext
+		base := n[:200-len(ext)]
+		for !utf8.ValidString(base) { // no partir una letra (tildes, emojis) por la mitad
+			base = base[:len(base)-1]
+		}
+		n = base + ext
+	}
+	// Windows no deja crear archivos con estos nombres, tengan la extensión que tengan.
+	base := strings.ToUpper(strings.TrimSuffix(n, filepath.Ext(n)))
+	if reservados[base] {
+		n = "_" + n
 	}
 	return n
 }
+
+var reservados = map[string]bool{"CON": true, "PRN": true, "AUX": true, "NUL": true,
+	"COM1": true, "COM2": true, "COM3": true, "COM4": true, "COM5": true, "COM6": true, "COM7": true, "COM8": true, "COM9": true,
+	"LPT1": true, "LPT2": true, "LPT3": true, "LPT4": true, "LPT5": true, "LPT6": true, "LPT7": true, "LPT8": true, "LPT9": true}
 
 var nombreMu sync.Mutex
 

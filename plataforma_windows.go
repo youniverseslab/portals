@@ -216,6 +216,9 @@ func mostrarAviso(titulo, texto string) {
 
 // notificar muestra un aviso de Windows con el icono de Portals.
 func notificar(titulo, texto string) {
+	if silencio {
+		return
+	}
 	bandeja.Lock()
 	defer bandeja.Unlock()
 	if !bandeja.lista {
