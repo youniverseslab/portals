@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=4.3.1">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.3.1">
+<link rel="icon" type="image/png" href="/icono.png?v=4.4.0">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.4.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -75,6 +75,19 @@ body.pc main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
 /* enviar */
 #enviar{width:100%;border:1px dashed #363C60;background:var(--surf);border-radius:24px;padding:30px 16px 26px;display:flex;flex-direction:column;align-items:center;gap:14px;transition:border-color .2s,background .2s}
 #enviar:hover,body.arrastrando #enviar{border-color:var(--acc);background:var(--surf2)}
+.rapidos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rapidos .btn{min-height:46px;border-radius:14px;gap:7px;padding:9px 6px}
+.rapidos svg{width:20px;height:20px;flex:none;color:var(--cian)}
+.grabadora{position:fixed;inset:0;background:rgba(6,8,18,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.grab-caja{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:26px 22px 20px;width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.grab-punto{width:14px;height:14px;border-radius:50%;background:#E5484D;animation:grabLatido 1.2s ease-in-out infinite}
+@keyframes grabLatido{50%{opacity:.35;transform:scale(.8)}}
+.grab-tit{font-weight:600}
+.grab-tiempo{font-family:var(--mono);font-size:34px;letter-spacing:.02em}
+.grab-nivel{width:100%;height:6px;border-radius:3px;background:var(--surf2);overflow:hidden}
+.grab-nivel i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--cian));transition:width .08s}
+.grab-acc{display:flex;gap:10px;margin-top:8px;width:100%}.grab-acc .btn{flex:1}
+@media (prefers-reduced-motion:reduce){.grab-punto{animation:none}}
 #enviar b{font-size:18px;font-weight:600;letter-spacing:-.01em}
 #enviar span{font-size:13px;color:var(--sub)}
 
@@ -234,6 +247,8 @@ details.cable p{margin:0;line-height:1.5}
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm10-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-zip" viewBox="0 0 24 24"><path d="M6 3h12v18H6z M12 3v2m0 2v2m0 2v2m-1 2h2v3h-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -270,6 +285,26 @@ details.cable p{margin:0;line-height:1.5}
       <span id="enviarSub"></span>
     </button>
     <input type="file" id="entrada" multiple hidden>
+    <div class="rapidos solo-movil" role="group" data-t-aria="capturar">
+      <button class="btn" type="button" id="btnFoto"><svg><use href="#i-camara"/></svg><span data-t="foto"></span></button>
+      <button class="btn" type="button" id="btnVideo"><svg><use href="#i-video"/></svg><span data-t="video"></span></button>
+      <button class="btn" type="button" id="btnAudio"><svg><use href="#i-micro"/></svg><span data-t="audio"></span></button>
+    </div>
+    <input type="file" id="entFoto" accept="image/*" capture="environment" hidden>
+    <input type="file" id="entVideo" accept="video/*" capture="environment" hidden>
+    <input type="file" id="entAudio" accept="audio/*" capture hidden>
+    <div class="grabadora oculto" id="grabadora" role="dialog" aria-modal="true" aria-labelledby="grabTit">
+      <div class="grab-caja">
+        <div class="grab-punto" aria-hidden="true"></div>
+        <div id="grabTit" class="grab-tit" data-t="grabando"></div>
+        <div class="grab-tiempo" id="grabTiempo">0:00</div>
+        <div class="grab-nivel" aria-hidden="true"><i id="grabNivel"></i></div>
+        <div class="grab-acc">
+          <button class="btn" type="button" id="grabDescartar" data-t="descartar"></button>
+          <button class="btn prim" type="button" id="grabParar" data-t="pararEnviar"></button>
+        </div>
+      </div>
+    </div>
 
 
     <div class="transf" id="transf" aria-live="polite"></div>
@@ -411,7 +446,7 @@ const TXT = {
     nSel: n => n === 1 ? '1 seleccionado' : `${n} seleccionados`, borrarSeguro: n => n === 1 ? '¿Borrar este archivo del ordenador?' : `¿Borrar ${n} archivos del ordenador?`,
     vacio: 'Aún no hay archivos. Lo que envíes desde cualquier dispositivo aparecerá aquí.', vacioC: 'Esta carpeta está vacía.',
     compartirTexto: 'Compartir texto', textoPh: 'Pega un texto o un enlace para tenerlo en tus otros dispositivos', copiar: 'Copiar', copiado: 'Copiado', de: 'de {x}',
-    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', verDet: 'Ver detalles', pausar: 'Pausar', reanudar: 'Reanudar', cancelarEnvio: 'Cancelar', enPausa: 'En pausa', pausando: 'Pausando…', cancelando: 'Cancelando…', cancelarSeguro: '¿Cancelar el envío de «{n}»? Se borrará lo que ya ha llegado al ordenador.', cancelarBajada: '¿Cancelar la descarga de «{n}»?', descargado: 'Descargado', cancelada: 'Cancelada', cortada: 'Interrumpida', cortadaAyuda: 'Se cortó la conexión o se pausó desde el navegador. Puedes reanudarla desde las descargas del navegador.', cambiandoRed: 'Cambiando a la conexión elegida en el ordenador…', esperaPrueba: 'Espera a que termine la prueba de velocidad.', cambiandoOtra: 'Se perdió la conexión. Cambiando a otra (p. ej. el cable)…', perdidaEnvio: 'Se perdió la conexión con el ordenador. Si apagaste el Wi‑Fi, vuelve a encenderlo para terminar el envío, o páusalo: Portals pasará a otra conexión y, si vuelves a elegir el archivo, seguirá por donde iba.', ocultarDet: 'Ocultar detalles', dTam: 'Tamaño', dEnviado: 'Enviado', dAhora: 'Velocidad ahora', dMedia: 'Velocidad media', dTiempo: 'Tiempo', dQueda: 'Queda', dTrozos: 'Trozos', dHasta: 'hasta {n} a la vez', dVerif: 'Comprobación', dVerifOk: 'Cada trozo verificado ✓', dVerifCurso: 'Cada trozo se verifica al llegar', dReint: 'Trozos reenviados', dReanudado: 'Reanudado', si: 'Sí', dGuardado: 'Guardado como', dConexion: 'Conexión', probar: 'Probar velocidad', probando: 'Midiendo la conexión (unos segundos)…', pruebaEspera: 'No se puede medir mientras se envía o descarga algo: se repartirían la conexión y la medida saldría mal.', pruebaRes: 'Envío al ordenador <b>{s}</b> · Recepción <b>{b}</b>', redBien: 'La red va bien. Si los envíos van mucho más lentos, el freno está en el ordenador (normalmente el antivirus o el disco).', redLenta: 'La conexión entre el móvil y el ordenador es lenta. Si el ordenador va por Wi‑Fi, comprueba que esté en la red de 5 GHz o conéctalo por cable al router. Con Android, el cable USB es lo más rápido.', pruebaMal: 'No se pudo medir. Inténtalo de nuevo.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
+    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', verDet: 'Ver detalles', foto: 'Foto', video: 'Vídeo', audio: 'Audio', capturar: 'Hacer una foto, un vídeo o grabar audio', grabando: 'Grabando audio', descartar: 'Descartar', pararEnviar: 'Parar y enviar', sinMicro: 'Portals no tiene permiso para usar el micrófono. Puedes darlo en los ajustes del navegador.', pausar: 'Pausar', reanudar: 'Reanudar', cancelarEnvio: 'Cancelar', enPausa: 'En pausa', pausando: 'Pausando…', cancelando: 'Cancelando…', cancelarSeguro: '¿Cancelar el envío de «{n}»? Se borrará lo que ya ha llegado al ordenador.', cancelarBajada: '¿Cancelar la descarga de «{n}»?', descargado: 'Descargado', cancelada: 'Cancelada', cortada: 'Interrumpida', cortadaAyuda: 'Se cortó la conexión o se pausó desde el navegador. Puedes reanudarla desde las descargas del navegador.', cambiandoRed: 'Cambiando a la conexión elegida en el ordenador…', esperaPrueba: 'Espera a que termine la prueba de velocidad.', cambiandoOtra: 'Se perdió la conexión. Cambiando a otra (p. ej. el cable)…', perdidaEnvio: 'Se perdió la conexión con el ordenador. Si apagaste el Wi‑Fi, vuelve a encenderlo para terminar el envío, o páusalo: Portals pasará a otra conexión y, si vuelves a elegir el archivo, seguirá por donde iba.', ocultarDet: 'Ocultar detalles', dTam: 'Tamaño', dEnviado: 'Enviado', dAhora: 'Velocidad ahora', dMedia: 'Velocidad media', dTiempo: 'Tiempo', dQueda: 'Queda', dTrozos: 'Trozos', dHasta: 'hasta {n} a la vez', dVerif: 'Comprobación', dVerifOk: 'Cada trozo verificado ✓', dVerifCurso: 'Cada trozo se verifica al llegar', dReint: 'Trozos reenviados', dReanudado: 'Reanudado', si: 'Sí', dGuardado: 'Guardado como', dConexion: 'Conexión', probar: 'Probar velocidad', probando: 'Midiendo la conexión (unos segundos)…', pruebaEspera: 'No se puede medir mientras se envía o descarga algo: se repartirían la conexión y la medida saldría mal.', pruebaRes: 'Envío al ordenador <b>{s}</b> · Recepción <b>{b}</b>', redBien: 'La red va bien. Si los envíos van mucho más lentos, el freno está en el ordenador (normalmente el antivirus o el disco).', redLenta: 'La conexión entre el móvil y el ordenador es lenta. Si el ordenador va por Wi‑Fi, comprueba que esté en la red de 5 GHz o conéctalo por cable al router. Con Android, el cable USB es lo más rápido.', pruebaMal: 'No se pudo medir. Inténtalo de nuevo.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
     conectarPor: 'Conectar por', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Más rápido',
     cableT: 'Más rápido: por cable USB (Android)', cable1: 'Conecta el móvil al ordenador con el cable USB.',
     cable2: 'En el móvil, abre Ajustes y activa “Compartir conexión por USB” (también llamado “Anclaje de USB”).',
@@ -439,7 +474,7 @@ const TXT = {
     nSel: n => `${n} selected`, borrarSeguro: n => n === 1 ? 'Delete this file from the computer?' : `Delete ${n} files from the computer?`,
     vacio: 'No files yet. Anything you send from any device will show up here.', vacioC: 'This folder is empty.',
     compartirTexto: 'Share text', textoPh: 'Paste some text or a link to have it on your other devices', copiar: 'Copy', copiado: 'Copied', de: 'from {x}',
-    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', verDet: 'Show details', pausar: 'Pause', reanudar: 'Resume', cancelarEnvio: 'Cancel', enPausa: 'Paused', pausando: 'Pausing…', cancelando: 'Cancelling…', cancelarSeguro: 'Cancel sending “{n}”? What has already reached the computer will be deleted.', cancelarBajada: 'Cancel downloading “{n}”?', descargado: 'Downloaded', cancelada: 'Cancelled', cortada: 'Interrupted', cortadaAyuda: 'The connection dropped or it was paused from the browser. You can resume it from the browser’s downloads.', cambiandoRed: 'Switching to the connection chosen on the computer…', esperaPrueba: 'Wait for the speed test to finish.', cambiandoOtra: 'Connection lost. Switching to another one (e.g. the cable)…', perdidaEnvio: 'Lost the connection to the computer. If you turned off Wi‑Fi, turn it back on to finish sending, or pause it: Portals will switch to another connection and, if you pick the file again, it will carry on where it left off.', ocultarDet: 'Hide details', dTam: 'Size', dEnviado: 'Sent', dAhora: 'Current speed', dMedia: 'Average speed', dTiempo: 'Time', dQueda: 'Remaining', dTrozos: 'Pieces', dHasta: 'up to {n} at once', dVerif: 'Check', dVerifOk: 'Every piece verified ✓', dVerifCurso: 'Each piece is verified on arrival', dReint: 'Pieces resent', dReanudado: 'Resumed', si: 'Yes', dGuardado: 'Saved as', dConexion: 'Connection', probar: 'Test speed', probando: 'Measuring the connection (a few seconds)…', pruebaEspera: 'Can’t measure while something is sending or downloading: they’d share the connection and the result would be wrong.', pruebaRes: 'To computer <b>{s}</b> · From computer <b>{b}</b>', redBien: 'Your network is fine. If transfers are much slower, the bottleneck is on the computer (usually the antivirus or the disk).', redLenta: 'The connection between your phone and computer is slow. If the computer is on Wi‑Fi, make sure it’s on the 5 GHz network or plug it into the router with a cable. On Android, the USB cable is fastest.', pruebaMal: 'Couldn’t measure it. Try again.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
+    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', verDet: 'Show details', foto: 'Photo', video: 'Video', audio: 'Audio', capturar: 'Take a photo or video, or record audio', grabando: 'Recording audio', descartar: 'Discard', pararEnviar: 'Stop and send', sinMicro: 'Portals isn’t allowed to use the microphone. You can allow it in your browser settings.', pausar: 'Pause', reanudar: 'Resume', cancelarEnvio: 'Cancel', enPausa: 'Paused', pausando: 'Pausing…', cancelando: 'Cancelling…', cancelarSeguro: 'Cancel sending “{n}”? What has already reached the computer will be deleted.', cancelarBajada: 'Cancel downloading “{n}”?', descargado: 'Downloaded', cancelada: 'Cancelled', cortada: 'Interrupted', cortadaAyuda: 'The connection dropped or it was paused from the browser. You can resume it from the browser’s downloads.', cambiandoRed: 'Switching to the connection chosen on the computer…', esperaPrueba: 'Wait for the speed test to finish.', cambiandoOtra: 'Connection lost. Switching to another one (e.g. the cable)…', perdidaEnvio: 'Lost the connection to the computer. If you turned off Wi‑Fi, turn it back on to finish sending, or pause it: Portals will switch to another connection and, if you pick the file again, it will carry on where it left off.', ocultarDet: 'Hide details', dTam: 'Size', dEnviado: 'Sent', dAhora: 'Current speed', dMedia: 'Average speed', dTiempo: 'Time', dQueda: 'Remaining', dTrozos: 'Pieces', dHasta: 'up to {n} at once', dVerif: 'Check', dVerifOk: 'Every piece verified ✓', dVerifCurso: 'Each piece is verified on arrival', dReint: 'Pieces resent', dReanudado: 'Resumed', si: 'Yes', dGuardado: 'Saved as', dConexion: 'Connection', probar: 'Test speed', probando: 'Measuring the connection (a few seconds)…', pruebaEspera: 'Can’t measure while something is sending or downloading: they’d share the connection and the result would be wrong.', pruebaRes: 'To computer <b>{s}</b> · From computer <b>{b}</b>', redBien: 'Your network is fine. If transfers are much slower, the bottleneck is on the computer (usually the antivirus or the disk).', redLenta: 'The connection between your phone and computer is slow. If the computer is on Wi‑Fi, make sure it’s on the 5 GHz network or plug it into the router with a cable. On Android, the USB cable is fastest.', pruebaMal: 'Couldn’t measure it. Try again.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
     conectarPor: 'Connect via', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Faster',
     cableT: 'Faster: via USB cable (Android)', cable1: 'Connect your phone to the computer with the USB cable.',
     cable2: 'On your phone, open Settings and turn on “USB tethering”.',
@@ -465,6 +500,7 @@ function aplicarIdioma() {
   $$('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === lang));
   $('#nuevoTexto').placeholder = T('textoPh');
   $$('[data-t-title]').forEach(e => e.title = T(e.dataset.tTitle));
+  $$('[data-t-aria]').forEach(e => e.setAttribute('aria-label', T(e.dataset.tAria)));
   ultimaFirma = ''; ultimaFirmaPC = ''; pintar(); pintarTransferencias();
 }
 $$('[data-idioma]').forEach(b => b.addEventListener('click', () => {
@@ -702,6 +738,50 @@ const cola = [], envios = []; let activos = 0, bloqueoPantalla = null;
 const entrada = $('#entrada');
 $('#enviar').onclick = () => entrada.click();
 entrada.onchange = () => { encolar(entrada.files); entrada.value = ''; };
+// Foto, vídeo y audio al momento. "capture" abre directamente la cámara o la grabadora del móvil.
+for (const [b, i] of [['#btnFoto', '#entFoto'], ['#btnVideo', '#entVideo'], ['#btnAudio', '#entAudio']]) {
+  const inp = $(i); inp.onchange = () => { if (inp.files.length) encolar(inp.files); inp.value = ''; };
+  if (b !== '#btnAudio') $(b).onclick = () => inp.click();
+}
+// El audio se graba en la propia página cuando el navegador lo permite (conexión
+// cifrada); si no, se abre la grabadora del móvil.
+$('#btnAudio').onclick = () => {
+  if (window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) grabarAudio();
+  else $('#entAudio').click();
+};
+async function grabarAudio() {
+  let flujo;
+  try { flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { if (e && e.name === 'NotAllowedError') aviso(T('sinMicro'), 5000); else $('#entAudio').click(); return; }
+  const tipo = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(flujo, tipo ? { mimeType: tipo, audioBitsPerSecond: 192000 } : {});
+  const partes = []; let enviar = false;
+  rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+  const caja = $('#grabadora'); caja.classList.remove('oculto');
+  const t0 = performance.now();
+  let ctx = null, an = null, datos = null;
+  try { ctx = new AudioContext(); an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(flujo).connect(an); datos = new Uint8Array(an.fftSize); } catch (e) {}
+  let candado = null; if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => candado = l).catch(() => {});
+  const reloj = setInterval(() => {
+    const s = Math.floor((performance.now() - t0) / 1000);
+    $('#grabTiempo').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (an) { an.getByteTimeDomainData(datos); let m = 0; for (const v of datos) m = Math.max(m, Math.abs(v - 128)); $('#grabNivel').style.width = Math.min(100, m / 1.1) + '%'; }
+  }, 100);
+  rec.onstop = () => {
+    clearInterval(reloj); flujo.getTracks().forEach(t => t.stop()); if (ctx) ctx.close().catch(() => {}); if (candado) candado.release().catch(() => {});
+    caja.classList.add('oculto'); $('#grabTiempo').textContent = '0:00'; $('#grabNivel').style.width = '0';
+    if (!enviar || !partes.length) return;
+    const mime = (rec.mimeType || tipo || 'audio/webm').split(';')[0];
+    const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    const nombre = `Audio ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}.${ext}`;
+    encolar([new File(partes, nombre, { type: mime, lastModified: Date.now() })]);
+  };
+  $('#grabParar').onclick = () => { enviar = true; rec.stop(); };
+  $('#grabDescartar').onclick = () => { enviar = false; rec.stop(); };
+  rec.start(1000);
+  $('#grabParar').focus();
+}
 let arrastre = 0;
 addEventListener('dragenter', e => { e.preventDefault(); arrastre++; document.body.classList.add('arrastrando'); });
 addEventListener('dragleave', () => { if (--arrastre <= 0) { arrastre = 0; document.body.classList.remove('arrastrando'); } });

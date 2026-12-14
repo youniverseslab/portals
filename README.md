@@ -28,6 +28,7 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 - Archivos de cualquier tipo y tamaño, sin compresión, enviando varios trozos a la vez. Cada trozo se comprueba al llegar (CRC32) y se reenvía si algo no cuadra, así que el archivo llega idéntico.
 - Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido.
 - Tarjetas SD y pendrives: aparecen solos en tus dispositivos, con miniaturas de las fotos de cámara (JPG y RAW de Canon CR2/CR3).
+- Botones de Foto, Vídeo y Audio en el móvil: haz la foto, graba el vídeo o una nota de voz y se envía al momento.
 - Pausa, reanuda o cancela cualquier envío o descarga, con detalles en directo (velocidad, tiempo restante, trozos verificados).
 - Envíos que se reanudan si se corta la conexión. Si se apaga el Wi‑Fi y el móvil está conectado por cable, cambia sola a la otra conexión.
 - Descarga de varios archivos a la vez en un ZIP.
