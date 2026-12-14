@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "4.3.0"
+const version = "4.3.1"
 
 //go:embed web/*
 var web embed.FS
@@ -35,6 +35,9 @@ type Dispositivo struct {
 	Alta     time.Time `json:"alta"`
 	Visto    time.Time `json:"visto"`
 	Temporal bool      `json:"-"`
+	Otros    []string  `json:"otros,omitempty"` // el mismo aparato emparejado por otra conexión
+	UA       string    `json:"ua,omitempty"`
+	ViaIP    string    `json:"-"` // dirección del ordenador por la que llegó la última vez
 }
 
 type Config struct {

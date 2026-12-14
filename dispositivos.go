@@ -99,11 +99,28 @@ func alta(w http.ResponseWriter, r *http.Request) string {
 	token := aleatorio(24)
 	base := nombreDeUA(r.UserAgent())
 	cfgMu.Lock()
+	// ¿Es el mismo aparato, que se acaba de emparejar por otra conexión (p. ej.
+	// el cable USB después del Wi‑Fi)? Entonces se une al que ya existe.
+	if d := mismoAparato(r); d != nil {
+		d.Otros = append(d.Otros, hashToken(token))
+		d.Visto = time.Now()
+		nombre, recordar := d.Nombre, !d.Temporal
+		if recordar {
+			guardarConfig()
+		}
+		cfgMu.Unlock()
+		c := &http.Cookie{Name: cookieNombre, Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}
+		if recordar {
+			c.MaxAge = 10 * 365 * 24 * 3600
+		}
+		http.SetCookie(w, c)
+		return nombre
+	}
 	nombre := base
 	for n := 2; nombreUsado(nombre); n++ {
 		nombre = fmt.Sprintf("%s %d", base, n)
 	}
-	d := Dispositivo{ID: aleatorio(6), Nombre: nombre, Hash: hashToken(token), Alta: time.Now(), Visto: time.Now()}
+	d := Dispositivo{ID: aleatorio(6), Nombre: nombre, Hash: hashToken(token), Alta: time.Now(), Visto: time.Now(), UA: r.UserAgent(), ViaIP: ipDeLlegada(r)}
 	recordar := !cfg.NoRecordar
 	if recordar {
 		cfg.Dispositivos = append(cfg.Dispositivos, d)
@@ -156,18 +173,15 @@ func quien(r *http.Request) (local bool, d *Dispositivo) {
 	h := hashToken(c.Value)
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
-	for i := range cfg.Dispositivos {
-		if subtle.ConstantTimeCompare([]byte(cfg.Dispositivos[i].Hash), []byte(h)) == 1 {
-			cfg.Dispositivos[i].Visto = time.Now()
-			cp := cfg.Dispositivos[i]
-			return false, &cp
-		}
-	}
-	for i := range temporales {
-		if subtle.ConstantTimeCompare([]byte(temporales[i].Hash), []byte(h)) == 1 {
-			temporales[i].Visto = time.Now()
-			cp := temporales[i]
-			return false, &cp
+	via := ipDeLlegada(r)
+	for _, lista := range [][]Dispositivo{cfg.Dispositivos, temporales} {
+		for i := range lista {
+			if esSuyo(&lista[i], h) {
+				lista[i].Visto = time.Now()
+				lista[i].ViaIP = via
+				cp := lista[i]
+				return false, &cp
+			}
 		}
 	}
 	return false, nil
@@ -186,14 +200,16 @@ type dispVista struct {
 	Nombre   string    `json:"nombre"`
 	Visto    time.Time `json:"visto"`
 	Temporal bool      `json:"temporal"`
+	Via      string    `json:"via"`
 }
 
 func listaDispositivos() []dispVista {
+	rs := redes()
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
 	out := []dispVista{}
 	for _, d := range append(append([]Dispositivo{}, cfg.Dispositivos...), temporales...) {
-		out = append(out, dispVista{d.ID, d.Nombre, d.Visto, d.Temporal})
+		out = append(out, dispVista{d.ID, d.Nombre, d.Visto, d.Temporal, viaDe(d.ViaIP, rs)})
 	}
 	return out
 }
@@ -252,4 +268,58 @@ func dispositivoGuardado(token string) bool {
 		}
 	}
 	return false
+}
+
+func esSuyo(d *Dispositivo, h string) bool {
+	if subtle.ConstantTimeCompare([]byte(d.Hash), []byte(h)) == 1 {
+		return true
+	}
+	for _, o := range d.Otros {
+		if subtle.ConstantTimeCompare([]byte(o), []byte(h)) == 1 {
+			return true
+		}
+	}
+	return false
+}
+
+// ipDeLlegada: la dirección del ordenador a la que ha llegado la petición.
+func ipDeLlegada(r *http.Request) string {
+	if a, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr); ok {
+		if h, _, err := net.SplitHostPort(a.String()); err == nil {
+			return h
+		}
+	}
+	return ""
+}
+
+// mismoAparato (con cfgMu tomado): un dispositivo con el mismo navegador que
+// se ha usado hace muy poco por otra conexión del ordenador.
+func mismoAparato(r *http.Request) *Dispositivo {
+	ua, via := r.UserAgent(), ipDeLlegada(r)
+	if ua == "" {
+		return nil
+	}
+	var mejor *Dispositivo
+	for _, lista := range [][]Dispositivo{cfg.Dispositivos, temporales} {
+		for i := range lista {
+			d := &lista[i]
+			if d.UA == ua && d.ViaIP != "" && d.ViaIP != via && time.Since(d.Visto) < 3*time.Minute {
+				if mejor != nil { // dos candidatos: mejor no adivinar
+					return nil
+				}
+				mejor = d
+			}
+		}
+	}
+	return mejor
+}
+
+// viaDe: "wifi", "cable" u "otra" según la red del ordenador con esa dirección.
+func viaDe(ip string, rs []Red) string {
+	for _, r := range rs {
+		if r.IP == ip {
+			return r.Tipo
+		}
+	}
+	return ""
 }

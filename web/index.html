@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=4.3.0">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.3.0">
+<link rel="icon" type="image/png" href="/icono.png?v=4.3.1">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.3.1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -418,7 +418,7 @@ const TXT = {
     cable3: 'Aquí aparecerá una conexión nueva por cable: elígela y escanea el QR. La primera vez, el móvil se conectará como un dispositivo nuevo.',
     cableNota: 'Para no gastar datos, desactiva los datos móviles mientras lo usas. Los archivos no salen a internet.',
     conectarDisp: 'Conectar un dispositivo', oCodigo: 'o escribe el código', caducaEn: 'Cambia en {t}', codigoNuevo: 'Código nuevo',
-    dispositivos: 'Dispositivos', sinDisp: 'Ninguno todavía. Escanea el QR con el móvil para empezar.', olvidar: 'Olvidar', renombrar: 'Cambiar nombre', vistoAhora: 'activo ahora', visto: 'visto {t}', temporal: 'hasta cerrar Portals',
+    dispositivos: 'Dispositivos', sinDisp: 'Ninguno todavía. Escanea el QR con el móvil para empezar.', olvidar: 'Olvidar', renombrar: 'Cambiar nombre', vistoAhora: 'activo ahora', porCable: 'por cable', porWifi: 'por Wi‑Fi', visto: 'visto {t}', temporal: 'hasta cerrar Portals',
     olvidarSeguro: n => `¿Olvidar “${n}”? Tendrá que volver a escanear el QR.`,
     ajustes: 'Ajustes', recordar: 'Recordar dispositivos', recordarD: 'Los aparatos que conectes no tendrán que volver a escanear el QR. Si lo desactivas, se olvidan al cerrar Portals.',
     inicio: { windows: 'Arrancar con Windows', darwin: 'Arrancar al iniciar el Mac', linux: 'Arrancar al iniciar sesión' }, inicioD: 'Portals se queda listo en segundo plano, sin abrir ninguna ventana.',
@@ -446,7 +446,7 @@ const TXT = {
     cable3: 'A new cable connection will appear here: choose it and scan the QR code. The first time, your phone will connect as a new device.',
     cableNota: 'To avoid using mobile data, turn mobile data off while you use it. Your files never go online.',
     conectarDisp: 'Connect a device', oCodigo: 'or type the code', caducaEn: 'Changes in {t}', codigoNuevo: 'New code',
-    dispositivos: 'Devices', sinDisp: 'None yet. Scan the QR code with your phone to start.', olvidar: 'Forget', renombrar: 'Rename', vistoAhora: 'active now', visto: 'seen {t}', temporal: 'until Portals closes',
+    dispositivos: 'Devices', sinDisp: 'None yet. Scan the QR code with your phone to start.', olvidar: 'Forget', renombrar: 'Rename', vistoAhora: 'active now', porCable: 'via cable', porWifi: 'via Wi‑Fi', visto: 'seen {t}', temporal: 'until Portals closes',
     olvidarSeguro: n => `Forget “${n}”? It will need to scan the QR code again.`,
     ajustes: 'Settings', recordar: 'Remember devices', recordarD: 'Devices you connect won’t need to scan the QR code again. If you turn this off, they’re forgotten when Portals closes.',
     inicio: { windows: 'Start with Windows', darwin: 'Start when the Mac starts', linux: 'Start when you log in' }, inicioD: 'Portals stays ready in the background without opening any window.',
@@ -465,7 +465,7 @@ function aplicarIdioma() {
   $$('[data-idioma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.idioma === lang));
   $('#nuevoTexto').placeholder = T('textoPh');
   $$('[data-t-title]').forEach(e => e.title = T(e.dataset.tTitle));
-  ultimaFirma = ''; pintar(); pintarTransferencias();
+  ultimaFirma = ''; ultimaFirmaPC = ''; pintar(); pintarTransferencias();
 }
 $$('[data-idioma]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.idioma; try { localStorage.setItem('portals:idioma', lang); } catch (e) {}
@@ -524,7 +524,7 @@ $('#formEmparejar').addEventListener('submit', async e => {
 });
 
 /* ---------------- estado ---------------- */
-let estado = null, ultimaFirma = '', fallos = 0, tab = 'recibidos', conocidos = null, caducaAt = 0;
+let estado = null, ultimaFirma = '', ultimaFirmaPC = '', fallos = 0, tab = 'recibidos', conocidos = null, caducaAt = 0;
 const t0 = performance.now();
 function quitarSplash() { const sp = $('#splash'); if (sp.classList.contains('oculto') || sp.classList.contains('fuera')) return; setTimeout(() => sp.classList.add('fuera'), Math.max(0, 1200 - (performance.now() - t0))); }
 setTimeout(quitarSplash, 3500);
@@ -568,11 +568,13 @@ function pintar() {
   const firmaF = JSON.stringify(d.fuentes || []);
   if (firmaF !== firmaFuentes) { firmaFuentes = firmaF; if (tab === 'compartida') cargarCompartida(fuenteSel, rutaC); }
   $('#cuentaRec').textContent = d.archivos.length || '';
-  const firma = JSON.stringify([lang, d.archivos, d.textos, sel.size, seleccionando, d.local && [d.dispositivos, d.ajustes, d.codigo, d.url, d.redes, d.red]]);
-  if (firma !== ultimaFirma) {
-    ultimaFirma = firma;
-    pintarArchivos(d.archivos); pintarTextos(d.textos);
-    if (d.local) pintarPC(d);
+  // Lista de archivos y panel del PC por separado: así lo que cambia a menudo
+  // (el "visto hace…" de los dispositivos) no vuelve a pintar las miniaturas.
+  const firma = JSON.stringify([lang, d.archivos, d.textos, sel.size, seleccionando]);
+  if (firma !== ultimaFirma) { ultimaFirma = firma; pintarArchivos(d.archivos); pintarTextos(d.textos); }
+  if (d.local) {
+    const firmaPC = JSON.stringify([lang, d.dispositivos.map(x => [x.id, x.nombre, x.temporal, x.via, Date.now() - new Date(x.visto) < 60000 ? 0 : Math.floor((Date.now() - new Date(x.visto)) / 60000)]), d.ajustes, d.codigo, d.url, d.redes, d.red]);
+    if (firmaPC !== ultimaFirmaPC) { ultimaFirmaPC = firmaPC; pintarPC(d); }
   }
 }
 
@@ -1087,7 +1089,7 @@ function pintarPC(d) {
     const s = Date.now() / 1000 - new Date(x.visto).getTime() / 1000;
     const nombre = el('button', { type: 'button', class: 'n', title: T('renombrar'), onclick: () => renombrar(x, nombre) }, x.nombre);
     c.append(el('div', { class: 'disp' }, el('span', { class: 'latido' + (s < 60 ? '' : ' apagado') }),
-      el('div', { class: 'info' }, nombre, el('div', { class: 'meta peq sub' }, s < 60 ? T('vistoAhora') : T('visto', { t: TXT[lang].hace(s) }), x.temporal ? ' · ' + T('temporal') : '')),
+      el('div', { class: 'info' }, nombre, el('div', { class: 'meta peq sub' }, s < 60 ? T('vistoAhora') : T('visto', { t: TXT[lang].hace(s) }), s < 60 && x.via === 'cable' ? ' · ' + T('porCable') : s < 60 && x.via === 'wifi' ? ' · ' + T('porWifi') : '', x.temporal ? ' · ' + T('temporal') : '')),
       el('button', { class: 'btn', type: 'button', onclick: async () => { if (confirm(TXT[lang].olvidarSeguro(x.nombre))) { await post('/api/dispositivo', { id: x.id, accion: 'olvidar' }); refrescar(); } } }, T('olvidar'))));
   }
   const a = d.ajustes;
@@ -1103,7 +1105,7 @@ function pintarPC(d) {
   if (!a.compartidas.length) lc.append(el('div', { class: 'ruta' }, T('ninguna')));
   for (const ruta of a.compartidas) lc.append(el('div', { class: 'item-comp' }, el('div', { class: 'ruta' }, ruta),
     el('button', { class: 'btn', type: 'button', onclick: () => post('/api/carpeta', { cual: 'compartida', accion: 'abrir', ruta }) }, T('abrir')),
-    el('button', { class: 'btn peligro', type: 'button', onclick: async () => { await post('/api/carpeta', { cual: 'compartida', accion: 'quitar', ruta }); ultimaFirma = ''; refrescar(); } }, T('quitar'))));
+    el('button', { class: 'btn peligro', type: 'button', onclick: async () => { await post('/api/carpeta', { cual: 'compartida', accion: 'quitar', ruta }); ultimaFirma = ''; ultimaFirmaPC = ''; refrescar(); } }, T('quitar'))));
   $('#version').textContent = 'Portals ' + d.version;
 }
 function pintarRedes(d) {
@@ -1113,7 +1115,7 @@ function pintarRedes(d) {
   const hayWifi = redes.some(r => r.tipo === 'wifi');
   for (const r of redes) {
     const etiqueta = r.tipo === 'wifi' ? T('redWifi') : r.tipo === 'cable' ? `${T('redCable')} · ${r.nombre}` : r.nombre;
-    const b = el('button', { class: 'chip-red', type: 'button', 'aria-pressed': String(r.nombre === d.red), onclick: async () => { await post('/api/ajustes', { red: r.nombre }); qrCodigo = ''; ultimaFirma = ''; refrescar(); } },
+    const b = el('button', { class: 'chip-red', type: 'button', 'aria-pressed': String(r.nombre === d.red), onclick: async () => { await post('/api/ajustes', { red: r.nombre }); qrCodigo = ''; ultimaFirma = ''; ultimaFirmaPC = ''; refrescar(); } },
       r.tipo === 'cable' && hayWifi && r.nombre !== d.red ? el('span', { class: 'nuevo' }, T('masRapido')) : null,
       el('span', {}, etiqueta), el('small', {}, r.ip));
     c.append(b);
@@ -1121,7 +1123,7 @@ function pintarRedes(d) {
 }
 function renombrar(x, boton) {
   const inp = el('input', { value: x.nombre, 'aria-label': T('renombrar'), maxLength: 60 });
-  const guardar = async () => { const v = inp.value.trim(); if (v && v !== x.nombre) await post('/api/dispositivo', { id: x.id, accion: 'renombrar', nombre: v }); ultimaFirma = ''; refrescar(); };
+  const guardar = async () => { const v = inp.value.trim(); if (v && v !== x.nombre) await post('/api/dispositivo', { id: x.id, accion: 'renombrar', nombre: v }); ultimaFirma = ''; ultimaFirmaPC = ''; refrescar(); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') { inp.value = x.nombre; inp.blur(); } });
   inp.addEventListener('blur', guardar, { once: true });
   boton.replaceWith(inp); inp.focus(); inp.select();
@@ -1138,7 +1140,7 @@ $$('.interruptor').forEach(b => b.addEventListener('click', async () => {
   const nuevo = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', nuevo);
   const r = await post('/api/ajustes', { [b.dataset.ajuste]: nuevo });
   if (!r.ok) { b.setAttribute('aria-checked', !nuevo); const j = await r.json().catch(() => ({})); if (j.error) aviso(j.error); }
-  ultimaFirma = ''; refrescar();
+  ultimaFirma = ''; ultimaFirmaPC = ''; refrescar();
 }));
 $$('[data-carpeta]').forEach(b => b.addEventListener('click', async () => {
   const cual = b.dataset.carpeta, accion = b.dataset.accion;
@@ -1146,12 +1148,12 @@ $$('[data-carpeta]').forEach(b => b.addEventListener('click', async () => {
   const r = await post('/api/carpeta', { cual, accion }).finally(() => $$('[data-accion=elegir]').forEach(x => x.disabled = false));
   if (r.status === 501) { const m = $(`[data-manual=${cual}]`); m.classList.remove('oculto'); aviso(T('escribeRuta')); m.querySelector('input').focus(); return; }
   if (!r.ok) aviso(T('rutaMal'));
-  ultimaFirma = ''; refrescar();
+  ultimaFirma = ''; ultimaFirmaPC = ''; refrescar();
 }));
 $$('[data-manual]').forEach(m => m.querySelector('button').addEventListener('click', async () => {
   const r = await post('/api/carpeta', { cual: m.dataset.manual, accion: 'fijar', ruta: m.querySelector('input').value });
   if (!r.ok) { aviso(T('rutaMal')); return; }
-  m.classList.add('oculto'); ultimaFirma = ''; refrescar();
+  m.classList.add('oculto'); ultimaFirma = ''; ultimaFirmaPC = ''; refrescar();
 }));
 $('#salir').onclick = async () => {
   if (!confirm(T('salirSeguro'))) return;
