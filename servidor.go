@@ -9,12 +9,14 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
+	"io"
 	"io/fs"
 	"math/big"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -65,6 +67,24 @@ func rutas() http.Handler {
 	}))
 	m.HandleFunc("GET /mini/{f}/{ruta...}", conAcceso(apiMiniatura))
 	m.HandleFunc("POST /api/zip", conAcceso(apiZip))
+	m.HandleFunc("POST /api/velocidad", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		ini := time.Now()
+		n, _ := io.CopyBuffer(io.Discard, r.Body, make([]byte, 1<<20))
+		jsonResp(w, map[string]any{"bytes": n, "ms": time.Since(ini).Milliseconds()})
+	}))
+	m.HandleFunc("GET /api/velocidad", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		const total = 64 << 20
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", strconv.Itoa(total))
+		w.Header().Set("Cache-Control", "no-store")
+		buf := make([]byte, 1<<20)
+		rand.Read(buf)
+		for i := 0; i < total/len(buf); i++ {
+			if _, err := w.Write(buf); err != nil {
+				return
+			}
+		}
+	}))
 	m.HandleFunc("POST /api/texto", conAcceso(apiTexto))
 	m.HandleFunc("POST /api/texto/borrar", conAcceso(apiBorrarTexto))
 

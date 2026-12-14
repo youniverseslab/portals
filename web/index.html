@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=4.0.1">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.1">
+<link rel="icon" type="image/png" href="/icono.png?v=4.0.2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -179,6 +179,11 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 #splash span{font-size:26px;font-weight:600;letter-spacing:-.04em;animation:aparece .5s .2s both}
 @keyframes entra{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 .ic-arch{display:block;line-height:0}
+.prueba{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prueba .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.prueba #pruebaRes{line-height:1.45;flex:1;min-width:200px}
+.prueba b{color:var(--ink);font-weight:600}
+body.pc .solo-movil{display:none!important}
 .redes{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .chips-red{display:flex;flex-wrap:wrap;gap:6px}
 .chip-red{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 11px;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;text-align:left}
@@ -258,6 +263,11 @@ details.cable p{margin:0;line-height:1.5}
 
 
     <div class="transf" id="transf" aria-live="polite"></div>
+
+    <div class="prueba solo-movil" id="prueba">
+      <button class="btn" type="button" id="btnPrueba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 16l4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-t="probar"></span></button>
+      <div class="peq sub" id="pruebaRes" aria-live="polite"></div>
+    </div>
 
     <div>
       <div class="pestanas" role="tablist">
@@ -390,7 +400,7 @@ const TXT = {
     nSel: n => n === 1 ? '1 seleccionado' : `${n} seleccionados`, borrarSeguro: n => n === 1 ? '¿Borrar este archivo del ordenador?' : `¿Borrar ${n} archivos del ordenador?`,
     vacio: 'Aún no hay archivos. Lo que envíes desde cualquier dispositivo aparecerá aquí.', vacioC: 'Esta carpeta está vacía.',
     compartirTexto: 'Compartir texto', textoPh: 'Pega un texto o un enlace para tenerlo en tus otros dispositivos', copiar: 'Copiar', copiado: 'Copiado', de: 'de {x}',
-    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
+    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', probar: 'Probar velocidad', probando: 'Midiendo la conexión…', pruebaRes: 'Envío al ordenador <b>{s}</b> · Recepción <b>{b}</b>', redBien: 'La red va bien. Si los envíos van mucho más lentos, el freno está en el ordenador (normalmente el antivirus o el disco).', redLenta: 'La conexión es lenta. Acerca el móvil y el ordenador al router, usa la red de 5 GHz o el cable USB.', pruebaMal: 'No se pudo medir. Inténtalo de nuevo.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
     conectarPor: 'Conectar por', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Más rápido',
     cableT: 'Más rápido: por cable USB (Android)', cable1: 'Conecta el móvil al ordenador con el cable USB.',
     cable2: 'En el móvil, abre Ajustes y activa “Compartir conexión por USB” (también llamado “Anclaje de USB”).',
@@ -418,7 +428,7 @@ const TXT = {
     nSel: n => `${n} selected`, borrarSeguro: n => n === 1 ? 'Delete this file from the computer?' : `Delete ${n} files from the computer?`,
     vacio: 'No files yet. Anything you send from any device will show up here.', vacioC: 'This folder is empty.',
     compartirTexto: 'Share text', textoPh: 'Paste some text or a link to have it on your other devices', copiar: 'Copy', copiado: 'Copied', de: 'from {x}',
-    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
+    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', probar: 'Test speed', probando: 'Measuring the connection…', pruebaRes: 'To computer <b>{s}</b> · From computer <b>{b}</b>', redBien: 'Your network is fine. If transfers are much slower, the bottleneck is on the computer (usually the antivirus or the disk).', redLenta: 'The connection is slow. Move closer to the router, use the 5 GHz network or the USB cable.', pruebaMal: 'Couldn’t measure it. Try again.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
     conectarPor: 'Connect via', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Faster',
     cableT: 'Faster: via USB cable (Android)', cable1: 'Connect your phone to the computer with the USB cable.',
     cable2: 'On your phone, open Settings and turn on “USB tethering”.',
@@ -779,6 +789,25 @@ function pintarTransferencias() {
   }
   if (activos && estado && !estado.local) c.append(el('p', { class: 'peq sub', style: 'margin:0' }, T('quedate')));
 }
+
+/* ---------------- prueba de velocidad ---------------- */
+$('#btnPrueba').onclick = async () => {
+  const b = $('#btnPrueba'), res = $('#pruebaRes');
+  b.disabled = true; res.textContent = T('probando');
+  try {
+    const trozo = new Uint8Array(1 << 20); for (let i = 0; i < trozo.length; i += 65536) crypto.getRandomValues(trozo.subarray(i, i + 65536));
+    const datos = new Blob(Array(24).fill(trozo));
+    let t = performance.now();
+    await new Promise((ok, mal) => { const x = new XMLHttpRequest(); x.open('POST', '/api/velocidad'); x.onload = () => x.status === 200 ? ok() : mal(); x.onerror = mal; x.send(datos); });
+    const subida = datos.size / ((performance.now() - t) / 1000);
+    t = performance.now();
+    const r = await fetch('/api/velocidad', { cache: 'no-store' }); const lector = r.body.getReader(); let n = 0;
+    for (;;) { const { done, value } = await lector.read(); if (done) break; n += value.length; }
+    const bajada = n / ((performance.now() - t) / 1000);
+    res.innerHTML = T('pruebaRes', { s: fmt(subida) + '/s', b: fmt(bajada) + '/s' }) + '<br>' + T(subida > 6e6 ? 'redBien' : 'redLenta');
+  } catch (e) { res.textContent = T('pruebaMal'); }
+  b.disabled = false;
+};
 
 /* ---------------- panel del PC ---------------- */
 let qrCodigo = '';

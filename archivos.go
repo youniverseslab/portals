@@ -147,6 +147,7 @@ type subida struct {
 	recibidos []bool
 	faltan    int
 	terminada string
+	archivo   *os.File // abierto durante todo el envío (evita que el antivirus lo revise con cada trozo)
 }
 
 var (
@@ -174,12 +175,12 @@ func crearSubida(nombre string, tam, trozo int64, origen string) (*subida, error
 	if err != nil {
 		return nil, err
 	}
-	err = f.Truncate(tam)
-	f.Close()
-	if err != nil {
+	if err = f.Truncate(tam); err != nil {
+		f.Close()
 		os.Remove(s.Ruta)
 		return nil, err
 	}
+	s.archivo = f
 	subidasMu.Lock()
 	subidas[id] = s
 	subidasMu.Unlock()
@@ -228,12 +229,7 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader) (int, string, error) {
 	if esperado < 0 {
 		esperado = 0
 	}
-	f, err := os.OpenFile(s.Ruta, os.O_WRONLY, 0o644)
-	if err != nil {
-		return 0, "", errPerdida
-	}
-	n, err := io.CopyBuffer(io.NewOffsetWriter(f, inicio), io.LimitReader(cuerpo, esperado), make([]byte, 1<<20))
-	f.Close()
+	n, err := io.CopyBuffer(io.NewOffsetWriter(s.archivo, inicio), io.LimitReader(cuerpo, esperado), make([]byte, 4<<20))
 	if err != nil || n != esperado {
 		return 0, "", errors.New("trozo incompleto")
 	}
@@ -249,7 +245,8 @@ func (s *subida) escribirTrozo(i int, cuerpo io.Reader) (int, string, error) {
 		s.mu.Unlock()
 		return faltan, t, nil
 	}
-	// Era el último: se le pone su nombre definitivo.
+	// Era el último: se cierra y se le pone su nombre definitivo.
+	s.archivo.Close()
 	dir := carpetaRecibidos()
 	nombreMu.Lock()
 	final := nombreLibre(dir, s.Nombre)
@@ -277,6 +274,7 @@ func limpiarSubidasViejas() {
 	subidasMu.Lock()
 	for id, s := range subidas {
 		if s.Toque.Before(limite) && s.terminada == "" {
+			s.archivo.Close()
 			os.Remove(s.Ruta)
 			delete(subidas, id)
 		}
