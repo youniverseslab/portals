@@ -49,7 +49,8 @@ jobs:
           CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o Portals-Mac-Intel ..
           CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o Portals-Linux ..
           chmod +x Portals-Mac-* Portals-Linux
-          zip -q -X Portals-todos-los-sistemas.zip Portals.exe Portals-Mac-AppleSilicon Portals-Mac-Intel Portals-Linux
+          cp ../LICENSE LICENSE.txt
+          zip -q -X Portals-todos-los-sistemas.zip Portals.exe Portals-Mac-AppleSilicon Portals-Mac-Intel Portals-Linux LICENSE.txt
           sha256sum Portals.exe Portals-todos-los-sistemas.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publicar
