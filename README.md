@@ -4,14 +4,14 @@
 
 *Open a portal between your devices. Move photos, videos and files from your phone to your computer, and back, even without Wi‑Fi or internet. No cloud, no accounts and nothing to install on your phone. Free.*
 
-👉 **https://youniversesvideo.github.io/portals/**
+👉 **https://youniverseslab.github.io/portals/**
 
 ## Descargar
 
 | Sistema | Archivo |
 |---|---|
-| Windows | [Portals.exe](https://github.com/youniversesvideo/portals/releases/latest/download/Portals.exe) |
-| Mac y Linux | [Portals-todos-los-sistemas.zip](https://github.com/youniversesvideo/portals/releases/latest/download/Portals-todos-los-sistemas.zip) |
+| Windows | [Portals.exe](https://github.com/youniverseslab/portals/releases/latest/download/Portals.exe) |
+| Mac y Linux | [Portals-todos-los-sistemas.zip](https://github.com/youniverseslab/portals/releases/latest/download/Portals-todos-los-sistemas.zip) |
 
 Cada versión incluye también `SHA256SUMS.txt`, con la huella de cada archivo para comprobar que la descarga está completa y sin alterar. En Windows: `certutil -hashfile Portals.exe SHA256`; en Mac y Linux: `shasum -a 256 Portals.exe`. El resultado debe coincidir con el de `SHA256SUMS.txt`.
 
@@ -81,8 +81,8 @@ Portals es software libre: puedes usarlo, estudiarlo, modificarlo y compartirlo 
 
 Copyright © 2026 YOUNIVERSES. Tipografías Geist y Geist Mono (SIL Open Font License).
 
-Más información en [Privacidad y términos](https://youniversesvideo.github.io/portals/legal.html).
+Más información en [Privacidad y términos](https://youniverseslab.github.io/portals/legal.html).
 
 ---
 
-Portals forma parte de [YOUNIVERSES](https://youniversesvideo.github.io/).
+Portals forma parte de [YOUNIVERSES](https://youniverseslab.github.io/).

@@ -34,7 +34,7 @@ function pintarPC(d) {
     el('button', { class: 'btn', type: 'button', onclick: () => post('/api/carpeta', { cual: 'compartida', accion: 'abrir', ruta }) }, T('abrir')),
     el('button', { class: 'btn peligro', type: 'button', onclick: async () => { await post('/api/carpeta', { cual: 'compartida', accion: 'quitar', ruta }); ultimaFirma = ''; ultimaFirmaPC = ''; refrescar(); } }, T('quitar'))));
   $('#version').replaceChildren('Portals ' + d.version + ' · ' + T('libre') + ' · ',
-    el('a', { href: 'https://github.com/youniversesvideo/portals', target: '_blank', rel: 'noopener' }, T('codigoFuente')));
+    el('a', { href: 'https://github.com/youniverseslab/portals', target: '_blank', rel: 'noopener' }, T('codigoFuente')));
 }
 function pintarRedes(d) {
   const redes = d.redes || [];
