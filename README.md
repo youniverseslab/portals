@@ -13,6 +13,8 @@
 | Windows | [Portals.exe](https://github.com/youniversesvideo/portals/releases/latest/download/Portals.exe) |
 | Mac y Linux | [Portals-todos-los-sistemas.zip](https://github.com/youniversesvideo/portals/releases/latest/download/Portals-todos-los-sistemas.zip) |
 
+Cada versión incluye también `SHA256SUMS.txt`, con la huella de cada archivo para comprobar que la descarga está completa y sin alterar. En Windows: `certutil -hashfile Portals.exe SHA256`; en Mac y Linux: `shasum -a 256 Portals.exe`. El resultado debe coincidir con el de `SHA256SUMS.txt`.
+
 No hace falta instalarlo: es un solo archivo. En el móvil no hay que instalar nada, porque se usa desde el navegador.
 
 La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sale porque el programa es nuevo y no tiene firma de pago. Pulsa **Más información** y luego **Ejecutar de todas formas**. Solo pasa una vez en cada ordenador.
@@ -26,7 +28,7 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 ## Qué incluye
 
 - Archivos de cualquier tipo y tamaño, sin compresión, enviando varios trozos a la vez. Cada trozo se comprueba al llegar (CRC32) y se reenvía si algo no cuadra, así que el archivo llega idéntico.
-- Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido: más de 40 MB/s. Eliges la conexión en el ordenador y el móvil se pasa solo.
+- Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido: más de 40 MB/s. Eliges la conexión en el ordenador y escaneas su QR (cada conexión tiene el suyo); si el móvil ya tenía Portals abierto, se pasa solo.
 - Tarjetas SD y pendrives: aparecen solos en tus dispositivos, con miniaturas de las fotos de cámara (JPG y RAW de Canon CR2/CR3).
 - Botones de Foto, Vídeo y Audio en el móvil: haz la foto, graba el vídeo o una nota de voz y se envía al momento.
 - Pausa, reanuda o cancela cualquier envío o descarga, con detalles en directo (velocidad, tiempo restante, trozos verificados).
