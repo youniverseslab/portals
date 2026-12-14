@@ -153,7 +153,7 @@ func TestZip(t *testing.T) {
 func TestDescargaPausaYCancela(t *testing.T) {
 	h := preparar(t)
 	c := emparejar(t, h, ipWifi)
-	os.WriteFile(filepath.Join(carpetaRecibidos(), "grande.bin"), aleatorios(8<<20), 0o644)
+	os.WriteFile(filepath.Join(carpetaRecibidos(), "grande.bin"), aleatorios(48<<20), 0o644) // grande: que no acabe antes de pausarla
 
 	// Un servidor de verdad y un cliente que lee despacio.
 	srv := httptest.NewServer(h)
@@ -164,21 +164,30 @@ func TestDescargaPausaYCancela(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	io.ReadFull(resp.Body, make([]byte, 1<<20))
+	// Un lector lento en segundo plano, como el navegador.
+	go func() {
+		buf := make([]byte, 32<<10)
+		for {
+			if _, err := resp.Body.Read(buf); err != nil {
+				return
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+	}()
 	var d descargaVista
-	esperar(t, func() bool { l := listaDescargas("pc"); d = primera(l); return d.ID != "" })
+	esperar(t, func() bool { d = primera(listaDescargas("pc")); return d.ID != "" && d.Enviado > 0 })
 	if !controlarDescarga("pc", d.ID, "pausar") {
 		t.Fatal("no se pudo pausar")
 	}
-	esperar(t, func() bool { return primera(listaDescargas("pc")).Estado == "pausa" || leerUnPoco(resp.Body) })
+	esperar(t, func() bool { return primera(listaDescargas("pc")).Estado == "pausa" })
 	antes := primera(listaDescargas("pc")).Enviado
-	time.Sleep(200 * time.Millisecond)
-	if primera(listaDescargas("pc")).Enviado > antes+2<<20 {
+	time.Sleep(300 * time.Millisecond)
+	if primera(listaDescargas("pc")).Enviado != antes {
 		t.Fatal("siguió enviando en pausa")
 	}
 	controlarDescarga("pc", d.ID, "seguir")
+	esperar(t, func() bool { return primera(listaDescargas("pc")).Enviado > antes })
 	controlarDescarga("pc", d.ID, "cancelar")
-	io.Copy(io.Discard, resp.Body)
 	esperar(t, func() bool { return primera(listaDescargas("pc")).Estado == "cancelada" })
 	// Otro dispositivo no puede tocar descargas ajenas.
 	if controlarDescarga("otro", d.ID, "cancelar") {
@@ -186,8 +195,6 @@ func TestDescargaPausaYCancela(t *testing.T) {
 	}
 	_ = c
 }
-
-func leerUnPoco(r io.Reader) bool { r.Read(make([]byte, 64<<10)); return false }
 
 func primera(l []descargaVista) descargaVista {
 	if len(l) == 0 {
