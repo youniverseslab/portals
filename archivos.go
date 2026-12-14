@@ -136,13 +136,17 @@ func servirArchivo(w http.ResponseWriter, r *http.Request, ruta string, adjunto 
 // ------------------------------------------------------------------ subidas reanudables
 
 type subida struct {
-	mu     sync.Mutex
-	ID     string
-	Nombre string
-	Tam    int64
-	Ruta   string
-	Origen string
-	Toque  time.Time
+	mu        sync.Mutex
+	ID        string
+	Nombre    string
+	Tam       int64
+	Trozo     int64
+	Ruta      string
+	Origen    string
+	Toque     time.Time
+	recibidos []bool
+	faltan    int
+	terminada string
 }
 
 var (
@@ -150,18 +154,32 @@ var (
 	subidasMu sync.Mutex
 )
 
-func crearSubida(nombre string, tam int64, origen string) (*subida, error) {
+// crearSubida prepara un archivo del tamaño final. Los trozos pueden llegar en
+// cualquier orden y varios a la vez: cada uno se escribe en su sitio.
+func crearSubida(nombre string, tam, trozo int64, origen string) (*subida, error) {
 	if tam < 0 {
 		return nil, errors.New("tamaño no válido")
 	}
+	if trozo < 256<<10 || trozo > 64<<20 {
+		trozo = 8 << 20
+	}
+	n := int((tam + trozo - 1) / trozo)
+	if n == 0 {
+		n = 1 // un archivo vacío también se "envía" con un trozo vacío
+	}
 	id := strings.NewReplacer("-", "x", "_", "y").Replace(aleatorio(12))
-	s := &subida{ID: id, Nombre: nombreSeguro(nombre), Tam: tam, Origen: origen, Toque: time.Now(),
-		Ruta: filepath.Join(carpetaRecibidos(), ".portals-"+id+".parte")}
+	s := &subida{ID: id, Nombre: nombreSeguro(nombre), Tam: tam, Trozo: trozo, Origen: origen, Toque: time.Now(),
+		Ruta: filepath.Join(carpetaRecibidos(), ".portals-"+id+".parte"), recibidos: make([]bool, n), faltan: n}
 	f, err := os.Create(s.Ruta)
 	if err != nil {
 		return nil, err
 	}
+	err = f.Truncate(tam)
 	f.Close()
+	if err != nil {
+		os.Remove(s.Ruta)
+		return nil, err
+	}
 	subidasMu.Lock()
 	subidas[id] = s
 	subidasMu.Unlock()
@@ -174,70 +192,100 @@ func buscarSubida(id string) *subida {
 	return subidas[id]
 }
 
-func (s *subida) recibido() int64 {
-	if info, err := os.Stat(s.Ruta); err == nil {
-		return info.Size()
-	}
-	return -1
-}
-
-// escribir añade un trozo empezando en offset. Devuelve el nuevo offset y,
-// si ha terminado, el nombre definitivo del archivo.
-func (s *subida) escribir(offset int64, cuerpo io.Reader) (int64, string, error) {
+// pendientes devuelve los trozos que aún no han llegado.
+func (s *subida) pendientes() []int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	out := []int{}
+	for i, ok := range s.recibidos {
+		if !ok {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// escribirTrozo guarda el trozo i. Devuelve cuántos faltan y, si era el último,
+// el nombre definitivo del archivo.
+func (s *subida) escribirTrozo(i int, cuerpo io.Reader) (int, string, error) {
+	s.mu.Lock()
+	if s.terminada != "" {
+		s.mu.Unlock()
+		return 0, s.terminada, nil
+	}
+	if i < 0 || i >= len(s.recibidos) {
+		s.mu.Unlock()
+		return s.faltan, "", errors.New("trozo no válido")
+	}
 	s.Toque = time.Now()
-	actual := s.recibido()
-	if actual < 0 {
-		return 0, "", errors.New("perdida")
+	s.mu.Unlock()
+
+	inicio := int64(i) * s.Trozo
+	esperado := s.Tam - inicio
+	if esperado > s.Trozo {
+		esperado = s.Trozo
 	}
-	if offset != actual {
-		return actual, "", errDesfase
+	if esperado < 0 {
+		esperado = 0
 	}
-	f, err := os.OpenFile(s.Ruta, os.O_WRONLY|os.O_APPEND, 0o644)
+	f, err := os.OpenFile(s.Ruta, os.O_WRONLY, 0o644)
 	if err != nil {
-		return actual, "", err
+		return 0, "", errPerdida
 	}
-	restante := s.Tam - actual
-	n, err := io.CopyBuffer(f, io.LimitReader(cuerpo, restante), make([]byte, 1<<20))
+	n, err := io.CopyBuffer(io.NewOffsetWriter(f, inicio), io.LimitReader(cuerpo, esperado), make([]byte, 1<<20))
 	f.Close()
-	actual += n
-	if err != nil {
-		return actual, "", err
+	if err != nil || n != esperado {
+		return 0, "", errors.New("trozo incompleto")
 	}
-	if actual < s.Tam {
-		return actual, "", nil
+
+	s.mu.Lock()
+	if !s.recibidos[i] {
+		s.recibidos[i] = true
+		s.faltan--
 	}
-	// Terminado: se le pone su nombre definitivo.
+	faltan := s.faltan
+	if faltan > 0 || s.terminada != "" {
+		t := s.terminada
+		s.mu.Unlock()
+		return faltan, t, nil
+	}
+	// Era el último: se le pone su nombre definitivo.
 	dir := carpetaRecibidos()
 	nombreMu.Lock()
 	final := nombreLibre(dir, s.Nombre)
 	err = os.Rename(s.Ruta, filepath.Join(dir, final))
 	nombreMu.Unlock()
 	if err != nil {
-		return actual, "", err
+		s.mu.Unlock()
+		return 0, "", err
 	}
-	subidasMu.Lock()
-	delete(subidas, s.ID)
-	subidasMu.Unlock()
+	s.terminada = final
+	s.mu.Unlock()
+	time.AfterFunc(time.Minute, func() { // se olvida un poco después, por si llega un reintento
+		subidasMu.Lock()
+		delete(subidas, s.ID)
+		subidasMu.Unlock()
+	})
 	avisarRecibido(s.Origen, final)
-	return actual, final, nil
+	return 0, final, nil
 }
 
-var errDesfase = errors.New("desfase")
+var errPerdida = errors.New("perdida")
 
 func limpiarSubidasViejas() {
 	limite := time.Now().Add(-24 * time.Hour)
 	subidasMu.Lock()
 	for id, s := range subidas {
-		if s.Toque.Before(limite) {
+		if s.Toque.Before(limite) && s.terminada == "" {
 			os.Remove(s.Ruta)
 			delete(subidas, id)
 		}
 	}
 	activas := map[string]bool{}
 	for _, s := range subidas {
-		activas[s.Ruta] = true
+		if s.terminada == "" {
+			activas[s.Ruta] = true
+		}
 	}
 	subidasMu.Unlock()
 	entradas, _ := os.ReadDir(carpetaRecibidos())
@@ -283,29 +331,6 @@ func avisarRecibido(origen, nombre string) {
 
 // ------------------------------------------------------------------ carpeta compartida
 
-// rutaCompartida resuelve una ruta relativa dentro de la carpeta compartida
-// sin dejar salir de ella (ni con "..", ni con accesos directos).
-func rutaCompartida(rel string) (string, error) {
-	raiz := carpetaCompartida()
-	if raiz == "" {
-		return "", errors.New("sin carpeta compartida")
-	}
-	raizReal, err := filepath.EvalSymlinks(raiz)
-	if err != nil {
-		return "", err
-	}
-	limpia := strings.TrimLeft(filepath.Clean(string(filepath.Separator)+filepath.FromSlash(rel)), `/\`)
-	real, err := filepath.EvalSymlinks(filepath.Join(raizReal, limpia))
-	if err != nil {
-		return "", err
-	}
-	r, err := filepath.Rel(raizReal, real)
-	if err != nil || r == ".." || strings.HasPrefix(r, ".."+string(filepath.Separator)) {
-		return "", errors.New("fuera de la carpeta")
-	}
-	return real, nil
-}
-
 type Entrada struct {
 	Nombre string  `json:"nombre"`
 	Tam    int64   `json:"tam"`
@@ -313,8 +338,8 @@ type Entrada struct {
 	Dir    bool    `json:"dir"`
 }
 
-func listarCompartida(rel string) ([]Entrada, error) {
-	dir, err := rutaCompartida(rel)
+func listarFuente(id, rel string) ([]Entrada, error) {
+	dir, err := rutaFuente(id, rel)
 	if err != nil {
 		return nil, err
 	}
@@ -325,11 +350,11 @@ func listarCompartida(rel string) ([]Entrada, error) {
 	out := []Entrada{}
 	for _, e := range entradas {
 		n := e.Name()
-		if strings.HasPrefix(n, ".") || strings.EqualFold(n, "desktop.ini") || strings.EqualFold(n, "thumbs.db") {
+		if strings.HasPrefix(n, ".") || strings.HasPrefix(n, "$") || strings.EqualFold(n, "desktop.ini") || strings.EqualFold(n, "thumbs.db") || strings.EqualFold(n, "System Volume Information") {
 			continue
 		}
 		if e.Type()&fs.ModeSymlink != 0 { // acceso directo: solo si apunta dentro de la carpeta
-			if _, err := rutaCompartida(strings.TrimSuffix(rel, "/") + "/" + n); err != nil {
+			if _, err := rutaFuente(id, strings.TrimSuffix(rel, "/")+"/"+n); err != nil {
 				continue
 			}
 		}
@@ -355,7 +380,9 @@ var yaComprimidos = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, "
 	".mp3": true, ".m4a": true, ".aac": true, ".ogg": true, ".opus": true, ".zip": true, ".rar": true,
 	".7z": true, ".gz": true, ".pdf": true, ".docx": true, ".xlsx": true, ".pptx": true, ".apk": true}
 
-func enviarZip(w http.ResponseWriter, base string, nombres []string, compartida bool) {
+// enviarZip comprime al vuelo. Con fuente == "" son archivos recibidos; si no,
+// "base" es una ruta dentro de esa fuente.
+func enviarZip(w http.ResponseWriter, fuente, base string, nombres []string) {
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", disposicion(true, "Portals "+time.Now().Format("2006-01-02 15.04")+".zip"))
 	zw := zip.NewWriter(w)
@@ -385,8 +412,8 @@ func enviarZip(w http.ResponseWriter, base string, nombres []string, compartida 
 	}
 	for _, n := range nombres {
 		var ruta string
-		if compartida {
-			r, err := rutaCompartida(strings.TrimSuffix(base, "/") + "/" + nombreSeguro(n))
+		if fuente != "" {
+			r, err := rutaFuente(fuente, strings.TrimSuffix(base, "/")+"/"+nombreSeguro(n))
 			if err != nil {
 				continue
 			}

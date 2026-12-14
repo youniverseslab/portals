@@ -25,10 +25,12 @@ La primera vez, Windows puede mostrar el aviso **"Windows protegió su PC"**. Sa
 
 ## Qué incluye
 
-- Archivos de cualquier tipo y tamaño, sin compresión.
+- Archivos de cualquier tipo y tamaño, sin compresión, enviando varios trozos a la vez.
+- Por Wi‑Fi, por el punto de acceso del móvil o por cable USB (Android), lo más rápido.
+- Tarjetas SD y pendrives: aparecen solos en tus dispositivos, con miniaturas de las fotos de cámara (JPG y RAW de Canon CR2/CR3).
 - Envíos que se reanudan si se corta la conexión.
 - Descarga de varios archivos a la vez en un ZIP.
-- Carpeta compartida opcional, de solo lectura.
+- Carpetas y discos compartidos opcionales, de solo lectura.
 - Portapapeles compartido entre dispositivos.
 - Avisos del sistema al recibir algo.
 - En Windows, opción de arrancar con el sistema.

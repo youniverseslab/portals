@@ -58,6 +58,10 @@ var (
 	pGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
 	pAttachThreadInput        = user32.NewProc("AttachThreadInput")
 	pGetCurrentThreadId       = kernel32.NewProc("GetCurrentThreadId")
+	pGetLogicalDrives         = kernel32.NewProc("GetLogicalDrives")
+	pGetDriveTypeW            = kernel32.NewProc("GetDriveTypeW")
+	pGetVolumeInformationW    = kernel32.NewProc("GetVolumeInformationW")
+	pSetErrorMode             = kernel32.NewProc("SetErrorMode")
 	pBringWindowToTop         = user32.NewProc("BringWindowToTop")
 	pGetModuleHandleW         = kernel32.NewProc("GetModuleHandleW")
 	pGetUserDefaultUILanguage = kernel32.NewProc("GetUserDefaultUILanguage")
@@ -526,4 +530,31 @@ func elegirCarpetaClasico(titulo string, dueña uintptr) (string, error) {
 		return "", errors.New("carpeta no válida")
 	}
 	return syscall.UTF16ToString(ruta), nil
+}
+
+// ------------------------------------------------------------------ unidades extraíbles
+
+// unidadesExtraibles: tarjetas SD, pendrives y lectores (unidades "extraíbles"
+// de Windows). Los discos externos se comparten eligiéndolos a mano.
+func unidadesExtraibles() []Unidad {
+	out := []Unidad{}
+	pSetErrorMode.Call(0x0001) // SEM_FAILCRITICALERRORS: sin avisos de "inserte un disco"
+	mapa, _, _ := pGetLogicalDrives.Call()
+	for i := 0; i < 26; i++ {
+		if mapa&(1<<uint(i)) == 0 {
+			continue
+		}
+		raiz := string(rune('A'+i)) + `:\`
+		tipo, _, _ := pGetDriveTypeW.Call(uintptr(unsafe.Pointer(u16(raiz))))
+		if tipo != 2 { // DRIVE_REMOVABLE
+			continue
+		}
+		etiqueta := make([]uint16, 261)
+		r, _, _ := pGetVolumeInformationW.Call(uintptr(unsafe.Pointer(u16(raiz))), uintptr(unsafe.Pointer(&etiqueta[0])), 261, 0, 0, 0, 0, 0)
+		if r == 0 { // lector sin tarjeta
+			continue
+		}
+		out = append(out, Unidad{Ruta: raiz, Etiqueta: syscall.UTF16ToString(etiqueta), Extraible: true})
+	}
+	return out
 }

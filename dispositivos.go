@@ -69,7 +69,7 @@ func urlEmparejar() string {
 		esq = "https"
 	}
 	cfgMu.Unlock()
-	return fmt.Sprintf("%s://%s:%d/?c=%s", esq, ipLocal(), puerto, c)
+	return fmt.Sprintf("%s://%s:%d/?c=%s", esq, ipElegida(), puerto, c)
 }
 
 func nombreDeUA(ua string) string {

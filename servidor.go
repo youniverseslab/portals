@@ -55,14 +55,15 @@ func rutas() http.Handler {
 	m.HandleFunc("GET /api/subida/{id}", conAcceso(apiEstadoSubida))
 	m.HandleFunc("PUT /api/subida/{id}", conAcceso(apiTrozo))
 	m.HandleFunc("GET /api/compartida", conAcceso(apiCompartida))
-	m.HandleFunc("GET /c/{ruta...}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
-		ruta, err := rutaCompartida(r.PathValue("ruta"))
+	m.HandleFunc("GET /c/{f}/{ruta...}", conAcceso(func(w http.ResponseWriter, r *http.Request) {
+		ruta, err := rutaFuente(r.PathValue("f"), r.PathValue("ruta"))
 		if err != nil {
 			http.Error(w, "No encontrado", 404)
 			return
 		}
 		servirArchivo(w, r, ruta, r.URL.Query().Get("ver") == "")
 	}))
+	m.HandleFunc("GET /mini/{f}/{ruta...}", conAcceso(apiMiniatura))
 	m.HandleFunc("POST /api/zip", conAcceso(apiZip))
 	m.HandleFunc("POST /api/texto", conAcceso(apiTexto))
 	m.HandleFunc("POST /api/texto/borrar", conAcceso(apiBorrarTexto))
@@ -170,13 +171,9 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 	textosMu.Lock()
 	tx := append([]Texto{}, textos...)
 	textosMu.Unlock()
-	compartida := ""
-	if c := carpetaCompartida(); c != "" {
-		compartida = filepath.Base(c)
-	}
 	out := map[string]any{
 		"version": version, "pc": nombrePC(), "local": local, "idioma": idiomaElegido(),
-		"archivos": listarRecibidos(), "textos": tx, "compartida": compartida,
+		"archivos": listarRecibidos(), "textos": tx, "fuentes": fuentes(),
 	}
 	if d != nil {
 		out["yo"] = d.Nombre
@@ -186,13 +183,15 @@ func apiEstado(w http.ResponseWriter, r *http.Request) {
 		cfgMu.Lock()
 		out["ajustes"] = map[string]any{
 			"recordar": !cfg.NoRecordar, "https": cfg.HTTPS, "recibidos": cfg.Recibidos,
-			"compartida": cfg.Compartida, "inicio": inicioActivado(), "so": soNombre(),
+			"compartidas": append([]string{}, cfg.Compartidas...), "unidades": !cfg.NoUnidades, "inicio": inicioActivado(), "so": soNombre(),
 		}
 		cfgMu.Unlock()
 		out["codigo"] = codigo
 		out["caduca"] = int(time.Until(caduca).Seconds())
 		out["url"] = urlEmparejar()
 		out["dispositivos"] = listaDispositivos()
+		out["redes"] = redes()
+		out["red"] = redActiva()
 	}
 	jsonResp(w, out)
 }
@@ -213,17 +212,18 @@ func apiCrearSubida(w http.ResponseWriter, r *http.Request) {
 	var d struct {
 		Nombre string
 		Tam    int64
+		Trozo  int64
 	}
 	if leerJSON(r, &d) != nil {
 		jsonErr(w, 400, "json")
 		return
 	}
-	s, err := crearSubida(d.Nombre, d.Tam, nombreOrigen(r))
+	s, err := crearSubida(d.Nombre, d.Tam, d.Trozo, nombreOrigen(r))
 	if err != nil {
 		jsonErr(w, 500, err.Error())
 		return
 	}
-	jsonResp(w, map[string]any{"id": s.ID, "offset": 0})
+	jsonResp(w, map[string]any{"id": s.ID, "trozo": s.Trozo, "pendientes": s.pendientes()})
 }
 
 func apiEstadoSubida(w http.ResponseWriter, r *http.Request) {
@@ -232,7 +232,7 @@ func apiEstadoSubida(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 404, "no-existe")
 		return
 	}
-	jsonResp(w, map[string]any{"offset": s.recibido()})
+	jsonResp(w, map[string]any{"trozo": s.Trozo, "pendientes": s.pendientes(), "nombre": s.terminada})
 }
 
 func apiTrozo(w http.ResponseWriter, r *http.Request) {
@@ -241,35 +241,62 @@ func apiTrozo(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 404, "no-existe")
 		return
 	}
-	off, nombre, err := s.escribir(atoi64(r.URL.Query().Get("offset")), r.Body)
-	if err == errDesfase {
-		jsonCodigo(w, 409, map[string]any{"offset": off})
+	i := int(atoi64(r.URL.Query().Get("i")))
+	faltan, nombre, err := s.escribirTrozo(i, r.Body)
+	if err == errPerdida {
+		jsonErr(w, 404, "no-existe")
 		return
 	}
 	if err != nil {
-		jsonCodigo(w, 500, map[string]any{"offset": off, "error": err.Error()})
+		jsonCodigo(w, 500, map[string]any{"error": err.Error()})
 		return
 	}
-	jsonResp(w, map[string]any{"offset": off, "fin": nombre != "", "nombre": nombre})
+	jsonResp(w, map[string]any{"faltan": faltan, "fin": nombre != "", "nombre": nombre})
 }
 
 func apiCompartida(w http.ResponseWriter, r *http.Request) {
-	rel := r.URL.Query().Get("ruta")
-	lista, err := listarCompartida(rel)
+	id, rel := r.URL.Query().Get("f"), r.URL.Query().Get("ruta")
+	f, ok := buscarFuente(id)
+	if !ok {
+		jsonErr(w, 404, "no-disponible")
+		return
+	}
+	lista, err := listarFuente(id, rel)
 	if err != nil {
 		jsonErr(w, 404, "no-disponible")
 		return
 	}
-	jsonResp(w, map[string]any{"raiz": filepath.Base(carpetaCompartida()), "ruta": rel, "entradas": lista})
+	jsonResp(w, map[string]any{"fuente": f, "ruta": rel, "entradas": lista})
+}
+
+func apiMiniatura(w http.ResponseWriter, r *http.Request) {
+	var ruta string
+	if f := r.PathValue("f"); f == "_r" {
+		ruta = filepath.Join(carpetaRecibidos(), nombreSeguro(r.PathValue("ruta")))
+	} else {
+		var err error
+		if ruta, err = rutaFuente(f, r.PathValue("ruta")); err != nil {
+			http.Error(w, "No encontrado", 404)
+			return
+		}
+	}
+	b, ok := miniatura(ruta)
+	if !ok {
+		http.Error(w, "Sin miniatura", 404)
+		return
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.Write(b)
 }
 
 func apiZip(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 	nombres := r.Form["n"]
 	if r.Form.Get("origen") == "compartida" {
-		enviarZip(w, r.Form.Get("ruta"), nombres, true)
+		enviarZip(w, r.Form.Get("f"), r.Form.Get("ruta"), nombres)
 	} else {
-		enviarZip(w, carpetaRecibidos(), nombres, false)
+		enviarZip(w, "", carpetaRecibidos(), nombres)
 	}
 }
 
@@ -330,6 +357,8 @@ func apiAjustes(w http.ResponseWriter, r *http.Request) {
 		HTTPS    *bool
 		Inicio   *bool
 		Idioma   *string
+		Red      *string
+		Unidades *bool
 	}
 	if leerJSON(r, &d) != nil {
 		jsonErr(w, 400, "json")
@@ -348,6 +377,12 @@ func apiAjustes(w http.ResponseWriter, r *http.Request) {
 	if d.HTTPS != nil {
 		cfg.HTTPS = *d.HTTPS
 	}
+	if d.Red != nil {
+		cfg.Red = *d.Red
+	}
+	if d.Unidades != nil {
+		cfg.NoUnidades = !*d.Unidades
+	}
 	if d.Idioma != nil && (*d.Idioma == "es" || *d.Idioma == "en") {
 		cfg.Idioma = *d.Idioma
 	}
@@ -365,24 +400,28 @@ func apiCarpeta(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, "json")
 		return
 	}
-	actual := carpetaRecibidos()
-	if d.Cual == "compartida" {
-		actual = carpetaCompartida()
-	}
 	switch d.Accion {
 	case "abrir":
-		if actual != "" {
-			abrir(actual)
+		destino := carpetaRecibidos()
+		if d.Cual == "compartida" {
+			destino = d.Ruta
+		}
+		if destino != "" {
+			abrir(destino)
 		}
 		jsonResp(w, map[string]bool{"ok": true})
 		return
 	case "quitar":
-		if d.Cual == "compartida" {
-			cfgMu.Lock()
-			cfg.Compartida = ""
-			guardarConfig()
-			cfgMu.Unlock()
+		cfgMu.Lock()
+		nuevas := []string{}
+		for _, c := range cfg.Compartidas {
+			if c != d.Ruta {
+				nuevas = append(nuevas, c)
+			}
 		}
+		cfg.Compartidas = nuevas
+		guardarConfig()
+		cfgMu.Unlock()
 		jsonResp(w, map[string]bool{"ok": true})
 		return
 	case "elegir":
@@ -402,6 +441,9 @@ func apiCarpeta(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, "ruta")
 		return
 	}
+	if v := filepath.VolumeName(ruta); v != "" && len(ruta) == len(v) {
+		ruta += string(filepath.Separator) // "E:" -> "E:\"
+	}
 	ruta = filepath.Clean(ruta)
 	if d.Cual == "recibidos" {
 		if err := os.MkdirAll(ruta, 0o755); err != nil || !esEscribible(ruta) {
@@ -416,7 +458,13 @@ func apiCarpeta(w http.ResponseWriter, r *http.Request) {
 	if d.Cual == "recibidos" {
 		cfg.Recibidos = ruta
 	} else {
-		cfg.Compartida = ruta
+		ya := false
+		for _, c := range cfg.Compartidas {
+			ya = ya || strings.EqualFold(c, ruta)
+		}
+		if !ya {
+			cfg.Compartidas = append(cfg.Compartidas, ruta)
+		}
 	}
 	guardarConfig()
 	cfgMu.Unlock()
@@ -489,7 +537,7 @@ var cert struct {
 func certificado(*tls.ClientHelloInfo) (*tls.Certificate, error) {
 	cert.Lock()
 	defer cert.Unlock()
-	ip := ipLocal()
+	ip := ipElegida()
 	if cert.c != nil && cert.ip == ip {
 		return cert.c, nil
 	}

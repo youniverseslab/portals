@@ -148,3 +148,43 @@ func elegirCarpeta(titulo string) (string, error) {
 	}
 	return strings.TrimRight(strings.TrimSpace(string(out)), "/"), nil
 }
+
+// ------------------------------------------------------------------ unidades extraíbles
+
+// unidadesExtraibles: en Mac, lo montado en /Volumes (salvo el disco del sistema);
+// en Linux, lo montado en /media y /run/media.
+func unidadesExtraibles() []Unidad {
+	out := []Unidad{}
+	var bases []string
+	if runtime.GOOS == "darwin" {
+		bases = []string{"/Volumes"}
+	} else {
+		u := os.Getenv("USER")
+		bases = []string{"/media/" + u, "/run/media/" + u, "/media"}
+	}
+	vistas := map[string]bool{}
+	for _, b := range bases {
+		entradas, err := os.ReadDir(b)
+		if err != nil {
+			continue
+		}
+		for _, e := range entradas {
+			ruta := filepath.Join(b, e.Name())
+			if strings.HasPrefix(e.Name(), ".") || vistas[ruta] {
+				continue
+			}
+			if dst, err := filepath.EvalSymlinks(ruta); err != nil || dst == "/" { // el disco del sistema en Mac
+				continue
+			}
+			if info, err := os.Stat(ruta); err != nil || !info.IsDir() {
+				continue
+			}
+			if runtime.GOOS != "darwin" && b == "/media" && e.Name() == os.Getenv("USER") {
+				continue
+			}
+			vistas[ruta] = true
+			out = append(out, Unidad{Ruta: ruta, Etiqueta: e.Name(), Extraible: true})
+		}
+	}
+	return out
+}

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portals</title>
-<link rel="icon" type="image/png" href="/icono.png?v=3.1.5">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3.1.5">
+<link rel="icon" type="image/png" href="/icono.png?v=4.0.0">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4.0.0">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Portals">
 <meta name="application-name" content="Portals">
@@ -156,6 +156,18 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 .ruta{font-family:var(--mono);font-size:12px;color:var(--sub);word-break:break-all;margin:4px 0 8px}
 .botones{display:flex;gap:8px;flex-wrap:wrap}
 .ruta-manual{display:flex;gap:8px;margin-top:8px}
+.lista-comp{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.item-comp{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px}
+.item-comp .ruta{flex:1;margin:0}
+.item-comp .btn{min-height:34px;padding:4px 10px;font-size:13px}
+.fuentes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
+.fuente{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surf);border-radius:14px;padding:14px;text-align:left;min-height:64px}
+.fuente:hover{background:var(--surf2)}
+.fuente .ic{width:40px;height:40px;border-radius:11px;background:var(--surf2);display:flex;align-items:center;justify-content:center;color:var(--cian);flex-shrink:0}
+.fuente .ic svg{width:22px;height:22px}
+.fuente b{display:block;font-size:14.5px;font-weight:500}
+.fuente span{font-size:12px;color:var(--sub)}
+.fila .ic img{width:36px;height:36px;object-fit:cover;border-radius:8px;display:block}
 .ruta-manual input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:12px}
 
 /* pantalla de carga (solo al abrir, no al recargar) */
@@ -167,6 +179,17 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 #splash span{font-size:26px;font-weight:600;letter-spacing:-.04em;animation:aparece .5s .2s both}
 @keyframes entra{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 .ic-arch{display:block;line-height:0}
+.redes{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.chips-red{display:flex;flex-wrap:wrap;gap:6px}
+.chip-red{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 11px;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;text-align:left}
+.chip-red small{font-family:var(--mono);font-size:11px;color:var(--sub)}
+.chip-red[aria-pressed=true]{border-color:var(--acc);background:rgba(108,92,231,.14)}
+.chip-red .nuevo{font-size:10.5px;font-weight:600;color:var(--cian);letter-spacing:.04em;text-transform:uppercase}
+details.cable{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.cable summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--cian);list-style:none}
+details.cable summary::-webkit-details-marker{display:none}
+details.cable ol{margin:10px 0 8px;padding-left:20px;font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+details.cable p{margin:0;line-height:1.5}
 /* emparejar */
 .emparejar{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .emparejar .caja{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
@@ -188,6 +211,9 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 20V8m0 0l-5 5m5-5l5 5M5 4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sd" viewBox="0 0 24 24"><path d="M8 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7.5z M9.5 3v4 M12.5 3v4 M15.5 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-disco" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 14h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="14" r="1.1" fill="currentColor"/></symbol>
   <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm10-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -283,6 +309,19 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
         </div>
       </div>
       <p class="ruta" id="urlPC" style="margin:12px 0 0"></p>
+      <div class="redes oculto" id="redes">
+        <span class="peq sub" data-t="conectarPor"></span>
+        <div class="chips-red" id="chipsRed"></div>
+      </div>
+      <details class="cable">
+        <summary data-t="cableT"></summary>
+        <ol>
+          <li data-t="cable1"></li>
+          <li data-t="cable2"></li>
+          <li data-t="cable3"></li>
+        </ol>
+        <p class="peq sub" data-t="cableNota"></p>
+      </details>
     </section>
 
     <section class="tarjeta">
@@ -294,6 +333,7 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
       <h2 class="tit" data-t="ajustes"></h2>
       <div class="ajuste"><div class="info"><div class="l" data-t="recordar"></div><div class="d" data-t="recordarD"></div></div><button class="interruptor" role="switch" id="swRecordar" data-ajuste="recordar" aria-labelledby="swRecordar"></button></div>
       <div class="ajuste"><div class="info"><div class="l" id="inicioL"></div><div class="d" data-t="inicioD"></div></div><button class="interruptor" role="switch" id="swInicio" data-ajuste="inicio"></button></div>
+      <div class="ajuste"><div class="info"><div class="l" data-t="unidades"></div><div class="d" data-t="unidadesD"></div></div><button class="interruptor" role="switch" id="swUnidades" data-ajuste="unidades"></button></div>
       <div class="ajuste"><div class="info"><div class="l" data-t="cifrado"></div><div class="d" data-t="cifradoD"></div></div><button class="interruptor" role="switch" id="swHttps" data-ajuste="https"></button></div>
       <div class="ajuste" style="flex-direction:column;gap:0">
         <div class="l" data-t="carpetaRec"></div>
@@ -302,10 +342,10 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--bg);border:
         <div class="ruta-manual oculto" data-manual="recibidos"><input aria-label="Ruta"><button class="btn" type="button" data-t="guardar"></button></div>
       </div>
       <div class="ajuste" style="flex-direction:column;gap:0">
-        <div class="l" data-t="compartida"></div>
+        <div class="l" data-t="compartidas"></div>
         <div class="d" data-t="compartidaD"></div>
-        <div class="ruta" id="rutaComp"></div>
-        <div class="botones"><button class="btn" type="button" data-carpeta="compartida" data-accion="elegir" id="btnElegirComp" data-t="elegir"></button><button class="btn oculto" type="button" data-carpeta="compartida" data-accion="abrir" id="btnAbrirComp" data-t="abrir"></button><button class="btn peligro oculto" type="button" data-carpeta="compartida" data-accion="quitar" id="btnQuitarComp" data-t="dejarCompartir"></button></div>
+        <div id="listaComp" class="lista-comp"></div>
+        <div class="botones"><button class="btn" type="button" data-carpeta="compartida" data-accion="elegir" data-t="anadirCarpeta"></button></div>
         <div class="ruta-manual oculto" data-manual="compartida"><input aria-label="Ruta"><button class="btn" type="button" data-t="guardar"></button></div>
       </div>
     </section>
@@ -344,12 +384,17 @@ const TXT = {
     codigo: 'Código de 6 cifras', conectar: 'Conectar', codigoMal: 'Código incorrecto o caducado. Mira el que aparece ahora en el ordenador.',
     conectadoA: 'Conectado a {pc}', sinConexion: 'Sin conexión con {pc}… reintentando', dispConectados: n => n === 1 ? '1 dispositivo' : `${n} dispositivos`,
     enviarMovil: 'Enviar fotos y archivos', enviarMovilSub: 'Se guardan en {pc}', enviarPC: 'Enviar archivos', enviarPCSub: 'Haz clic, arrástralos aquí o pégalos con Ctrl+V',
-    webPortals: 'Abrir la web de Portals', recibidos: 'Archivos', carpeta: 'Carpeta', compartidaTab: 'Compartida', compartida: 'Carpeta compartida', portapapeles: 'Portapapeles',
+    webPortals: 'Abrir la web de Portals', recibidos: 'Archivos', carpeta: 'Carpeta', compartidaTab: 'Compartida', compartida: 'Compartida', compartidas: 'Carpetas y discos compartidos', anadirCarpeta: 'Añadir carpeta o disco…', quitar: 'Quitar', fuentesT: 'Elige qué quieres ver', tipoFuente: { carpeta: 'Carpeta', disco: 'Disco', sd: 'Tarjeta o pendrive', camara: 'Tarjeta de cámara' }, unidades: 'Tarjetas SD y pendrives', unidadesD: 'Aparecen solas en tus dispositivos al conectarlas al ordenador (solo lectura).', noDisponible: 'Ya no está disponible. ¿Se ha desconectado?', portapapeles: 'Portapapeles',
     seleccionar: 'Seleccionar', cancelar: 'Cancelar', todo: 'Todo', descargar: 'Descargar', borrar: 'Borrar',
     nSel: n => n === 1 ? '1 seleccionado' : `${n} seleccionados`, borrarSeguro: n => n === 1 ? '¿Borrar este archivo del ordenador?' : `¿Borrar ${n} archivos del ordenador?`,
     vacio: 'Aún no hay archivos. Lo que envíes desde cualquier dispositivo aparecerá aquí.', vacioC: 'Esta carpeta está vacía.',
     compartirTexto: 'Compartir texto', textoPh: 'Pega un texto o un enlace para tenerlo en tus otros dispositivos', copiar: 'Copiar', copiado: 'Copiado', de: 'de {x}',
-    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.',
+    enCola: 'En cola', reconectando: 'Reconectando…', enviado: 'Enviado', fallo: 'No se pudo enviar', reintentar: 'Reintentar', quedate: 'Deja esta pantalla abierta hasta que termine.', lento: '¿Va lento? Conecta el móvil y el ordenador a la red Wi‑Fi de 5 GHz, o usa el cable USB.',
+    conectarPor: 'Conectar por', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Más rápido',
+    cableT: '⚡ Más rápido: por cable USB (Android)', cable1: 'Conecta el móvil al ordenador con el cable USB.',
+    cable2: 'En el móvil, abre Ajustes y activa “Compartir conexión por USB” (también llamado “Anclaje de USB”).',
+    cable3: 'Aquí aparecerá una conexión nueva por cable: elígela y escanea el QR. La primera vez, el móvil se conectará como un dispositivo nuevo.',
+    cableNota: 'Para no gastar datos, desactiva los datos móviles mientras lo usas. Los archivos no salen a internet.',
     conectarDisp: 'Conectar un dispositivo', oCodigo: 'o escribe el código', caducaEn: 'Cambia en {t}', codigoNuevo: 'Código nuevo',
     dispositivos: 'Dispositivos', sinDisp: 'Ninguno todavía. Escanea el QR con el móvil para empezar.', olvidar: 'Olvidar', renombrar: 'Cambiar nombre', vistoAhora: 'activo ahora', visto: 'visto {t}', temporal: 'hasta cerrar Portals',
     olvidarSeguro: n => `¿Olvidar “${n}”? Tendrá que volver a escanear el QR.`,
@@ -357,7 +402,7 @@ const TXT = {
     inicio: { windows: 'Arrancar con Windows', darwin: 'Arrancar al iniciar el Mac', linux: 'Arrancar al iniciar sesión' }, inicioD: 'Portals se queda listo en segundo plano, sin abrir ninguna ventana.',
     cifrado: 'Conexión cifrada (HTTPS)', cifradoD: 'Para Wi‑Fi públicas (hoteles, cafeterías). Cada dispositivo verá un aviso de seguridad la primera vez: es normal, pulsa “Continuar”.',
     carpetaRec: 'Carpeta de recibidos', cambiar: 'Cambiar…', abrir: 'Abrir', guardar: 'Guardar', elegir: 'Elegir carpeta…', dejarCompartir: 'Dejar de compartir',
-    compartidaD: 'Opcional. Tus dispositivos podrán ver y descargar lo que haya en ella (solo lectura).', ninguna: 'Ninguna', escribeRuta: 'No hay selector de carpetas en este sistema: escribe la ruta completa.',
+    compartidaD: 'Opcional. Tus dispositivos podrán ver y descargar lo que haya en ellos (solo lectura). También puedes elegir un disco externo entero.', ninguna: 'Ninguna', escribeRuta: 'No hay selector de carpetas en este sistema: escribe la ruta completa.',
     rutaMal: 'Esa carpeta no existe o no se puede usar.', selectorAbierto: 'Elige la carpeta en la ventana que se ha abierto.', salir: 'Salir de Portals', salirSeguro: '¿Cerrar Portals? Tus dispositivos no podrán enviar nada hasta que lo vuelvas a abrir.', cerrado: 'Portals se ha cerrado.',
         hace: s => s < 60 ? 'ahora' : s < 3600 ? `hace ${Math.floor(s / 60)} min` : s < 86400 ? `hace ${Math.floor(s / 3600)} h` : `hace ${Math.floor(s / 86400)} d`,
   },
@@ -367,12 +412,17 @@ const TXT = {
     codigo: '6‑digit code', conectar: 'Connect', codigoMal: 'Wrong or expired code. Check the one on your computer now.',
     conectadoA: 'Connected to {pc}', sinConexion: 'Lost connection to {pc}… retrying', dispConectados: n => n === 1 ? '1 device' : `${n} devices`,
     enviarMovil: 'Send photos and files', enviarMovilSub: 'Saved on {pc}', enviarPC: 'Send files', enviarPCSub: 'Click, drag them here or paste with Ctrl+V',
-    webPortals: 'Open the Portals website', recibidos: 'Files', carpeta: 'Folder', compartidaTab: 'Shared', compartida: 'Shared folder', portapapeles: 'Clipboard',
+    webPortals: 'Open the Portals website', recibidos: 'Files', carpeta: 'Folder', compartidaTab: 'Shared', compartida: 'Shared', compartidas: 'Shared folders and drives', anadirCarpeta: 'Add folder or drive…', quitar: 'Remove', fuentesT: 'Choose what to browse', tipoFuente: { carpeta: 'Folder', disco: 'Drive', sd: 'Card or USB drive', camara: 'Camera card' }, unidades: 'SD cards and USB drives', unidadesD: 'They show up on your devices automatically when plugged into the computer (read‑only).', noDisponible: 'No longer available. Was it unplugged?', portapapeles: 'Clipboard',
     seleccionar: 'Select', cancelar: 'Cancel', todo: 'All', descargar: 'Download', borrar: 'Delete',
     nSel: n => `${n} selected`, borrarSeguro: n => n === 1 ? 'Delete this file from the computer?' : `Delete ${n} files from the computer?`,
     vacio: 'No files yet. Anything you send from any device will show up here.', vacioC: 'This folder is empty.',
     compartirTexto: 'Share text', textoPh: 'Paste some text or a link to have it on your other devices', copiar: 'Copy', copiado: 'Copied', de: 'from {x}',
-    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.',
+    enCola: 'Queued', reconectando: 'Reconnecting…', enviado: 'Sent', fallo: 'Could not send', reintentar: 'Retry', quedate: 'Keep this screen open until it finishes.', lento: 'Slow? Connect your phone and computer to the 5 GHz Wi‑Fi network, or use a USB cable.',
+    conectarPor: 'Connect via', redWifi: 'Wi‑Fi', redCable: 'Cable', masRapido: 'Faster',
+    cableT: '⚡ Faster: via USB cable (Android)', cable1: 'Connect your phone to the computer with the USB cable.',
+    cable2: 'On your phone, open Settings and turn on “USB tethering”.',
+    cable3: 'A new cable connection will appear here: choose it and scan the QR code. The first time, your phone will connect as a new device.',
+    cableNota: 'To avoid using mobile data, turn mobile data off while you use it. Your files never go online.',
     conectarDisp: 'Connect a device', oCodigo: 'or type the code', caducaEn: 'Changes in {t}', codigoNuevo: 'New code',
     dispositivos: 'Devices', sinDisp: 'None yet. Scan the QR code with your phone to start.', olvidar: 'Forget', renombrar: 'Rename', vistoAhora: 'active now', visto: 'seen {t}', temporal: 'until Portals closes',
     olvidarSeguro: n => `Forget “${n}”? It will need to scan the QR code again.`,
@@ -380,7 +430,7 @@ const TXT = {
     inicio: { windows: 'Start with Windows', darwin: 'Start when the Mac starts', linux: 'Start when you log in' }, inicioD: 'Portals stays ready in the background without opening any window.',
     cifrado: 'Encrypted connection (HTTPS)', cifradoD: 'For public Wi‑Fi (hotels, cafés). Each device will show a security warning the first time: that’s expected, tap “Continue”.',
     carpetaRec: 'Received folder', cambiar: 'Change…', abrir: 'Open', guardar: 'Save', elegir: 'Choose folder…', dejarCompartir: 'Stop sharing',
-    compartidaD: 'Optional. Your devices can browse and download what’s in it (read‑only).', ninguna: 'None', escribeRuta: 'No folder picker on this system: type the full path.',
+    compartidaD: 'Optional. Your devices can browse and download what’s in them (read‑only). You can also pick a whole external drive.', ninguna: 'None', escribeRuta: 'No folder picker on this system: type the full path.',
     rutaMal: 'That folder doesn’t exist or can’t be used.', selectorAbierto: 'Choose the folder in the window that just opened.', salir: 'Quit Portals', salirSeguro: 'Quit Portals? Your devices won’t be able to send anything until you open it again.', cerrado: 'Portals has been closed.',
         hace: s => s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`,
   }
@@ -423,16 +473,17 @@ function iconoArchivo(nombre, alto) {
 }
 const icono = n => { const e = ext(n); return AUD.includes(e) ? 'i-audio' : ZIP.includes(e) ? 'i-zip' : 'i-doc'; };
 const post = (u, d) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d || {}) });
-function aviso(txt) { const t = el('div', { class: 'toast aparece', role: 'status' }, txt); document.body.append(t); setTimeout(() => t.remove(), 2600); }
+function aviso(txt, ms) { const t = el('div', { class: 'toast aparece', role: 'status' }, txt); document.body.append(t); setTimeout(() => t.remove(), ms || 2600); }
 function copiar(texto, boton) {
   const listo = () => { const o = boton.textContent; boton.textContent = T('copiado'); setTimeout(() => boton.textContent = o, 1400); };
   if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(texto).then(listo, () => {}); return; }
   const t = el('textarea', { value: texto }); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); t.setSelectionRange(0, texto.length);
   try { document.execCommand('copy'); listo(); } catch (e) {} t.remove();
 }
-function descargarZip(origen, nombres, ruta) {
+function descargarZip(origen, nombres, ruta, fuente) {
   const f = $('#formZip'); f.innerHTML = '';
   f.append(el('input', { type: 'hidden', name: 'origen', value: origen }));
+  if (fuente) f.append(el('input', { type: 'hidden', name: 'f', value: fuente }));
   if (ruta != null) f.append(el('input', { type: 'hidden', name: 'ruta', value: ruta }));
   nombres.forEach(n => f.append(el('input', { type: 'hidden', name: 'n', value: n })));
   f.submit();
@@ -488,10 +539,13 @@ function pintar() {
   const d = estado;
   $('#enviarTit').textContent = T(d.local ? 'enviarPC' : 'enviarMovil');
   $('#enviarSub').textContent = T(d.local ? 'enviarPCSub' : 'enviarMovilSub', { pc: d.pc });
-  $('#tab-compartida').classList.toggle('oculto', !d.compartida);
-  if (!d.compartida && tab === 'compartida') elegirTab('recibidos');
+  const hayFuentes = d.fuentes && d.fuentes.length;
+  $('#tab-compartida').classList.toggle('oculto', !hayFuentes);
+  if (!hayFuentes && tab === 'compartida') elegirTab('recibidos');
+  const firmaF = JSON.stringify(d.fuentes || []);
+  if (firmaF !== firmaFuentes) { firmaFuentes = firmaF; if (tab === 'compartida') cargarCompartida(fuenteSel, rutaC); }
   $('#cuentaRec').textContent = d.archivos.length || '';
-  const firma = JSON.stringify([lang, d.archivos, d.textos, sel.size, seleccionando, d.local && [d.dispositivos, d.ajustes, d.codigo]]);
+  const firma = JSON.stringify([lang, d.archivos, d.textos, sel.size, seleccionando, d.local && [d.dispositivos, d.ajustes, d.codigo, d.url, d.redes, d.red]]);
   if (firma !== ultimaFirma) {
     ultimaFirma = firma;
     pintarArchivos(d.archivos); pintarTextos(d.textos);
@@ -504,7 +558,7 @@ function elegirTab(t) {
   tab = t;
   $$('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   ['recibidos', 'compartida', 'texto'].forEach(p => $('#panel-' + p).classList.toggle('oculto', p !== t));
-  if (t === 'compartida') cargarCompartida(rutaC);
+  if (t === 'compartida') cargarCompartida(fuenteSel, rutaC);
 }
 $$('[role=tab]').forEach(b => b.addEventListener('click', () => elegirTab(b.dataset.tab)));
 
@@ -513,6 +567,7 @@ const sel = new Set(); let seleccionando = false;
 function vista(nombre, src, p) {
   const e = ext(nombre);
   if (IMG.includes(e)) { const i = el('img', { loading: 'lazy', src, alt: '', decoding: 'async' }); i.onerror = () => { i.remove(); p.prepend(iconoArchivo(nombre, 64)); }; p.append(i); }
+  else if (RAW.includes(e)) { const i = el('img', { loading: 'lazy', src: '/mini/_r/' + enc(nombre), alt: '' }); i.onerror = () => { i.remove(); p.prepend(iconoArchivo(nombre, 64)); }; p.append(i); }
   else if (VID.includes(e)) { p.append(el('video', { src: src + '#t=0.1', preload: 'metadata', muted: true, playsInline: true }), el('span', { class: 'play' }, svgUse('i-play'))); }
   else p.append(iconoArchivo(nombre, 64));
   return p;
@@ -543,33 +598,59 @@ $('#selTodo').onclick = () => { estado.archivos.forEach(a => sel.add(a.nombre));
 $('#selBajar').onclick = () => { if (sel.size === 1) { const n = [...sel][0]; location.href = '/d/' + enc(n); } else descargarZip('recibidos', [...sel]); };
 $('#selBorrar').onclick = async () => { if (!confirm(TXT[lang].borrarSeguro(sel.size))) return; await post('/api/borrar', { nombres: [...sel] }); sel.clear(); seleccionando = false; refrescar(); };
 
-/* ---------------- carpeta compartida ---------------- */
-let rutaC = '', selC = new Set(), entradasC = [];
-async function cargarCompartida(ruta) {
-  const r = await fetch('/api/compartida?ruta=' + enc(ruta)).catch(() => null);
-  if (!r || !r.ok) { if (ruta) return cargarCompartida(''); $('#listaC').innerHTML = ''; return; }
-  const d = await r.json(); rutaC = ruta; entradasC = d.entradas; selC.clear(); pintarCompartida(d.raiz);
+/* ---------------- compartida: carpetas, discos, tarjetas ---------------- */
+let fuenteSel = null, rutaC = '', selC = new Set(), entradasC = [], firmaFuentes = '';
+const RAW = ['cr2', 'cr3', 'nef', 'arw', 'dng', 'orf', 'rw2', 'pef', 'srw'];
+const icoFuente = t => ({ sd: 'i-sd', camara: 'i-camara', disco: 'i-disco' }[t] || 'i-carpeta');
+const urlFuente = (f, ruta) => `/${f}/` + ruta.split('/').map(enc).join('/');
+async function cargarCompartida(f, ruta) {
+  const fs = (estado && estado.fuentes) || [];
+  if (!fs.some(x => x.id === f)) { f = fs.length === 1 ? fs[0].id : null; ruta = ''; }
+  fuenteSel = f; selC.clear();
+  if (!f) { pintarFuentes(fs); return; }
+  const r = await fetch(`/api/compartida?f=${enc(f)}&ruta=${enc(ruta || '')}`).catch(() => null);
+  if (!r || !r.ok) { if (ruta) return cargarCompartida(f, ''); aviso(T('noDisponible')); fuenteSel = null; pintarFuentes(fs); return; }
+  const d = await r.json(); rutaC = ruta || ''; entradasC = d.entradas; pintarCompartida(d.fuente, fs.length > 1);
 }
-function pintarCompartida(raiz) {
+function pintarFuentes(fs) {
+  $('#migas').innerHTML = ''; pintarSelC();
+  const c = $('#listaC'); c.innerHTML = '';
+  c.append(el('p', { class: 'peq sub', style: 'margin:14px 0 0' }, T('fuentesT')));
+  const g = el('div', { class: 'fuentes' });
+  for (const f of fs) g.append(el('button', { type: 'button', class: 'fuente', onclick: () => cargarCompartida(f.id, '') },
+    el('span', { class: 'ic' }, svgUse(icoFuente(f.tipo))), el('div', {}, el('b', {}, f.nombre), el('span', {}, TXT[lang].tipoFuente[f.tipo] || ''))));
+  c.append(g);
+}
+function pintarCompartida(f, variasFuentes) {
   const m = $('#migas'); m.innerHTML = '';
+  if (variasFuentes) m.append(el('button', { type: 'button', onclick: () => cargarCompartida(null, '') }, T('compartida')), el('span', {}, '/'));
   const partes = rutaC ? rutaC.split('/') : [];
-  m.append(el('button', { type: 'button', onclick: () => cargarCompartida('') }, raiz || T('compartida')));
-  partes.forEach((p, i) => m.append(el('span', {}, '/'), el('button', { type: 'button', onclick: () => cargarCompartida(partes.slice(0, i + 1).join('/')) }, p)));
+  m.append(el('button', { type: 'button', onclick: () => cargarCompartida(f.id, '') }, f.nombre));
+  partes.forEach((p, i) => m.append(el('span', {}, '/'), el('button', { type: 'button', onclick: () => cargarCompartida(f.id, partes.slice(0, i + 1).join('/')) }, p)));
   const c = $('#listaC'); c.innerHTML = '';
   if (!entradasC.length) c.append(el('p', { class: 'vacio' }, T('vacioC')));
   for (const e of entradasC) {
-    const ruta = (rutaC ? rutaC + '/' : '') + e.nombre;
+    const ruta = (rutaC ? rutaC + '/' : '') + e.nombre, x = ext(e.nombre);
     const casilla = el('input', { type: 'checkbox', class: 'casilla', 'aria-label': e.nombre, checked: selC.has(e.nombre), onchange: ev => { ev.target.checked ? selC.add(e.nombre) : selC.delete(e.nombre); pintarSelC(); } });
-    const info = el('button', { type: 'button', class: 'info', onclick: () => e.dir ? cargarCompartida(ruta) : window.open('/c/' + ruta.split('/').map(enc).join('/') + ((IMG.includes(ext(e.nombre)) || VID.includes(ext(e.nombre)) || ext(e.nombre) === 'pdf') ? '?ver=1' : ''), '_blank') },
+    const verlo = IMG.includes(x) || VID.includes(x) || x === 'pdf';
+    const info = el('button', { type: 'button', class: 'info', onclick: () => e.dir ? cargarCompartida(f.id, ruta) : window.open('/c' + urlFuente(f.id, ruta) + (verlo ? '?ver=1' : ''), '_blank') },
       el('div', { class: 'nom' }, e.nombre), el('div', { class: 'meta' }, e.dir ? T('carpeta') : fmt(e.tam) + ' · ' + TXT[lang].hace(Date.now() / 1000 - e.t)));
-    const bajar = e.dir ? el('button', { type: 'button', class: 'btn icono', 'aria-label': T('descargar') + ' ' + e.nombre, onclick: () => descargarZip('compartida', [e.nombre], rutaC) }, svgUse('i-bajar'))
-      : el('a', { class: 'btn icono', href: '/c/' + ruta.split('/').map(enc).join('/'), download: e.nombre, 'aria-label': T('descargar') + ' ' + e.nombre }, svgUse('i-bajar'));
-    c.append(el('div', { class: 'fila' }, casilla, el('span', { class: 'ic', style: e.dir ? '' : 'background:none' }, e.dir ? svgUse('i-carpeta') : iconoArchivo(e.nombre, 34)), info, bajar));
+    let ic;
+    if (e.dir) ic = el('span', { class: 'ic' }, svgUse(e.nombre.toUpperCase() === 'DCIM' ? 'i-camara' : 'i-carpeta'));
+    else if (['jpg', 'jpeg'].includes(x) || RAW.includes(x)) {
+      ic = el('span', { class: 'ic', style: 'background:none' });
+      const img = el('img', { loading: 'lazy', alt: '', src: '/mini' + urlFuente(f.id, ruta) });
+      img.onerror = () => { img.replaceWith(iconoArchivo(e.nombre, 34)); };
+      ic.append(img);
+    } else ic = el('span', { class: 'ic', style: 'background:none' }, iconoArchivo(e.nombre, 34));
+    const bajar = e.dir ? el('button', { type: 'button', class: 'btn icono', 'aria-label': T('descargar') + ' ' + e.nombre, onclick: () => descargarZip('compartida', [e.nombre], rutaC, f.id) }, svgUse('i-bajar'))
+      : el('a', { class: 'btn icono', href: '/c' + urlFuente(f.id, ruta), download: e.nombre, 'aria-label': T('descargar') + ' ' + e.nombre }, svgUse('i-bajar'));
+    c.append(el('div', { class: 'fila' }, casilla, ic, info, bajar));
   }
   pintarSelC();
 }
 function pintarSelC() { $('#cSelTxt').textContent = selC.size ? TXT[lang].nSel(selC.size) : ''; $('#cSelBajar').classList.toggle('oculto', !selC.size); $('#cBarra').classList.toggle('oculto', !selC.size); }
-$('#cSelBajar').onclick = () => descargarZip('compartida', [...selC], rutaC);
+$('#cSelBajar').onclick = () => descargarZip('compartida', [...selC], rutaC, fuenteSel);
 
 /* ---------------- portapapeles ---------------- */
 function pintarTextos(lista) {
@@ -583,7 +664,7 @@ function pintarTextos(lista) {
 $('#enviarTexto').onclick = async () => { const v = $('#nuevoTexto').value; if (!v.trim()) return; await post('/api/texto', { texto: v }); $('#nuevoTexto').value = ''; refrescar(); };
 
 /* ---------------- envíos reanudables ---------------- */
-const TROZO = 8 * 1024 * 1024, PARALELO = 2;
+const TROZO = 8 * 1024 * 1024, PARALELO = 2, TROZOS_A_LA_VEZ = 3;
 const cola = [], envios = []; let activos = 0, bloqueoPantalla = null;
 const entrada = $('#entrada');
 $('#enviar').onclick = () => entrada.click();
@@ -622,38 +703,62 @@ function trozoXHR(url, blob, progreso) {
 }
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 async function subir(it) {
-  const f = it.f, clave = `portals:subida:${f.name}:${f.size}:${f.lastModified}`;
-  let id = null, offset = 0;
+  const f = it.f, clave = `portals:subida4:${f.name}:${f.size}:${f.lastModified}`;
+  let id = null, trozo = TROZO, pendientes = null;
   try { id = localStorage.getItem(clave); } catch (e) {}
-  if (id) { const r = await fetch('/api/subida/' + id).catch(() => null); if (r && r.ok) offset = (await r.json()).offset; else id = null; }
+  if (id) {
+    const r = await fetch('/api/subida/' + id).catch(() => null);
+    if (r && r.ok) { const j = await r.json(); trozo = j.trozo; pendientes = j.pendientes; } else id = null;
+  }
   if (!id) {
-    const r = await post('/api/subida', { nombre: f.name, tam: f.size });
+    const r = await post('/api/subida', { nombre: f.name, tam: f.size, trozo: TROZO });
     if (r.status === 401) { mostrarEmparejar(); throw new Error('acceso'); }
     if (!r.ok) throw new Error('crear');
-    id = (await r.json()).id; try { localStorage.setItem(clave, id); } catch (e) {}
+    const j = await r.json(); id = j.id; trozo = j.trozo; pendientes = j.pendientes;
+    try { localStorage.setItem(clave, id); } catch (e) {}
   }
-  it.estado = 'enviando'; it.t0 = performance.now(); it.base = offset; it.enviado = offset; pintarTransferencias();
-  let intentos = 0;
-  for (;;) {
-    const fin = Math.min(offset + TROZO, f.size);
-    try {
-      const r = await trozoXHR(`/api/subida/${id}?offset=${offset}`, f.slice(offset, fin), n => { it.enviado = offset + n; actualizarFila(it); });
-      if (r.status === 200) {
-        offset = r.j.offset; intentos = 0; it.estado = 'enviando';
-        if (r.j.fin) { it.estado = 'ok'; it.enviado = f.size; try { localStorage.removeItem(clave); } catch (e) {} pintarTransferencias(); setTimeout(() => { const i = envios.indexOf(it); if (i >= 0 && it.estado === 'ok') { envios.splice(i, 1); pintarTransferencias(); } }, 6000); return; }
-      } else if (r.status === 409) { offset = r.j.offset; }
-      else if (r.status === 404) { try { localStorage.removeItem(clave); } catch (e) {} throw new Error('perdida'); }
-      else if (r.status === 401) { mostrarEmparejar(); throw new Error('acceso'); }
-      else throw new Error('servidor');
-    } catch (e) {
-      if (['perdida', 'acceso'].includes(e.message)) throw e;
-      intentos++; it.estado = 'espera'; pintarTransferencias();
-      await dormir(Math.min(15000, 800 * 2 ** Math.min(intentos, 5)));
-      const r = await fetch('/api/subida/' + id).catch(() => null);
-      if (r && r.ok) offset = (await r.json()).offset;
-      else if (r && r.status === 404) throw new Error('perdida');
+  const total = Math.max(1, Math.ceil(f.size / trozo));
+  const largo = i => Math.max(0, Math.min(trozo, f.size - i * trozo));
+  let hechos = 0; for (let i = 0; i < total; i++) if (!pendientes.includes(i)) hechos += largo(i);
+  const enCurso = {};
+  const progreso = () => { it.enviado = hechos + Object.values(enCurso).reduce((a, b) => a + b, 0); actualizarFila(it); avisoLento(it); };
+  it.estado = 'enviando'; it.t0 = performance.now(); it.base = hechos; progreso(); pintarTransferencias();
+  const cola = [...pendientes]; let fin = null, fatal = null, intentos = 0;
+  async function trabajador() {
+    while (cola.length && !fin && !fatal) {
+      const i = cola.shift();
+      try {
+        const r = await trozoXHR(`/api/subida/${id}?i=${i}`, f.slice(i * trozo, i * trozo + largo(i)), n => { enCurso[i] = n; progreso(); });
+        delete enCurso[i];
+        if (r.status === 200) { hechos += largo(i); intentos = 0; if (it.estado === 'espera') { it.estado = 'enviando'; pintarTransferencias(); } if (r.j.fin) fin = r.j.nombre; progreso(); }
+        else if (r.status === 404) { fatal = 'perdida'; }
+        else if (r.status === 401) { fatal = 'acceso'; }
+        else throw new Error('servidor');
+      } catch (e) {
+        delete enCurso[i]; cola.push(i); intentos++;
+        it.estado = 'espera'; pintarTransferencias();
+        await dormir(Math.min(15000, 800 * 2 ** Math.min(intentos, 5)));
+      }
     }
   }
+  await Promise.all(Array.from({ length: Math.min(TROZOS_A_LA_VEZ, cola.length || 1) }, trabajador));
+  if (fatal === 'acceso') { mostrarEmparejar(); throw new Error('acceso'); }
+  if (fatal) { try { localStorage.removeItem(clave); } catch (e) {} throw new Error(fatal); }
+  if (!fin) { // por si el último aviso de "terminado" se perdió
+    const r = await fetch('/api/subida/' + id).catch(() => null);
+    if (r && r.ok) fin = (await r.json()).nombre;
+  }
+  if (!fin) throw new Error('incompleta');
+  it.estado = 'ok'; it.enviado = f.size; try { localStorage.removeItem(clave); } catch (e) {}
+  pintarTransferencias();
+  setTimeout(() => { const k = envios.indexOf(it); if (k >= 0 && it.estado === 'ok') { envios.splice(k, 1); pintarTransferencias(); } }, 6000);
+}
+let avisoLentoDado = false;
+function avisoLento(it) {
+  if (avisoLentoDado || !estado || estado.local) return;
+  const s = (performance.now() - it.t0) / 1000;
+  if (s < 8 || it.f.size < 50e6) return;
+  if ((it.enviado - it.base) / s < 4e6) { avisoLentoDado = true; aviso(T('lento'), 8000); }
 }
 function textoFila(it) {
   if (it.estado === 'cola') return T('enCola') + ' · ' + fmt(it.f.size);
@@ -678,9 +783,10 @@ function pintarTransferencias() {
 let qrCodigo = '';
 function pintarPC(d) {
   $('#panelPC').classList.remove('oculto');
-  if (d.codigo !== qrCodigo) { qrCodigo = d.codigo; $('#qr').src = '/qr.svg?' + d.codigo; $('#qr').alt = 'QR · ' + d.codigo; }
+  if (d.codigo + d.url !== qrCodigo) { qrCodigo = d.codigo + d.url; $('#qr').src = '/qr.svg?' + encodeURIComponent(d.codigo + d.url); $('#qr').alt = 'QR · ' + d.codigo; }
   $('#codigoPC').textContent = d.codigo.slice(0, 3) + ' ' + d.codigo.slice(3);
   $('#urlPC').textContent = d.url.replace(/\?c=.*/, '');
+  pintarRedes(d);
   const c = $('#dispositivos'); c.innerHTML = '';
   if (!d.dispositivos.length) c.append(el('p', { class: 'peq sub', style: 'margin:0;line-height:1.5' }, T('sinDisp')));
   for (const x of d.dispositivos) {
@@ -698,10 +804,26 @@ function pintarPC(d) {
   $('#swInicio').setAttribute('aria-label', $('#inicioL').textContent);
   $('#swRecordar').setAttribute('aria-label', T('recordar')); $('#swHttps').setAttribute('aria-label', T('cifrado'));
   $('#rutaRec').textContent = a.recibidos;
-  $('#rutaComp').textContent = a.compartida || T('ninguna');
-  $('#btnElegirComp').textContent = T(a.compartida ? 'cambiar' : 'elegir');
-  $('#btnAbrirComp').classList.toggle('oculto', !a.compartida); $('#btnQuitarComp').classList.toggle('oculto', !a.compartida);
+  $('#swUnidades').setAttribute('aria-checked', a.unidades); $('#swUnidades').setAttribute('aria-label', T('unidades'));
+  const lc = $('#listaComp'); lc.innerHTML = '';
+  if (!a.compartidas.length) lc.append(el('div', { class: 'ruta' }, T('ninguna')));
+  for (const ruta of a.compartidas) lc.append(el('div', { class: 'item-comp' }, el('div', { class: 'ruta' }, ruta),
+    el('button', { class: 'btn', type: 'button', onclick: () => post('/api/carpeta', { cual: 'compartida', accion: 'abrir', ruta }) }, T('abrir')),
+    el('button', { class: 'btn peligro', type: 'button', onclick: async () => { await post('/api/carpeta', { cual: 'compartida', accion: 'quitar', ruta }); ultimaFirma = ''; refrescar(); } }, T('quitar'))));
   $('#version').textContent = 'Portals ' + d.version;
+}
+function pintarRedes(d) {
+  const redes = d.redes || [];
+  $('#redes').classList.toggle('oculto', redes.length < 2);
+  const c = $('#chipsRed'); c.innerHTML = '';
+  const hayWifi = redes.some(r => r.tipo === 'wifi');
+  for (const r of redes) {
+    const etiqueta = r.tipo === 'wifi' ? T('redWifi') : r.tipo === 'cable' ? `${T('redCable')} · ${r.nombre}` : r.nombre;
+    const b = el('button', { class: 'chip-red', type: 'button', 'aria-pressed': String(r.nombre === d.red), onclick: async () => { await post('/api/ajustes', { red: r.nombre }); qrCodigo = ''; ultimaFirma = ''; refrescar(); } },
+      r.tipo === 'cable' && hayWifi && r.nombre !== d.red ? el('span', { class: 'nuevo' }, T('masRapido')) : null,
+      el('span', {}, etiqueta), el('small', {}, r.ip));
+    c.append(b);
+  }
 }
 function renombrar(x, boton) {
   const inp = el('input', { value: x.nombre, 'aria-label': T('renombrar'), maxLength: 60 });
@@ -730,7 +852,7 @@ $$('[data-carpeta]').forEach(b => b.addEventListener('click', async () => {
   const r = await post('/api/carpeta', { cual, accion }).finally(() => $$('[data-accion=elegir]').forEach(x => x.disabled = false));
   if (r.status === 501) { const m = $(`[data-manual=${cual}]`); m.classList.remove('oculto'); aviso(T('escribeRuta')); m.querySelector('input').focus(); return; }
   if (!r.ok) aviso(T('rutaMal'));
-  ultimaFirma = ''; refrescar(); if (cual === 'compartida' && tab === 'compartida') cargarCompartida('');
+  ultimaFirma = ''; refrescar();
 }));
 $$('[data-manual]').forEach(m => m.querySelector('button').addEventListener('click', async () => {
   const r = await post('/api/carpeta', { cual: m.dataset.manual, accion: 'fijar', ruta: m.querySelector('input').value });

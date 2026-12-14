@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "3.1.5"
+const version = "4.0.0"
 
 //go:embed web/*
 var web embed.FS
@@ -40,9 +40,12 @@ type Dispositivo struct {
 type Config struct {
 	Puerto       int           `json:"puerto"`
 	Recibidos    string        `json:"recibidos,omitempty"`
-	Compartida   string        `json:"compartida,omitempty"`
+	Compartida   string        `json:"compartida,omitempty"` // versiones anteriores (una sola carpeta)
+	Compartidas  []string      `json:"compartidas,omitempty"`
+	NoUnidades   bool          `json:"noUnidades,omitempty"`
 	NoRecordar   bool          `json:"noRecordar,omitempty"`
 	HTTPS        bool          `json:"https,omitempty"`
+	Red          string        `json:"red,omitempty"`
 	Idioma       string        `json:"idioma,omitempty"`
 	Dispositivos []Dispositivo `json:"dispositivos"`
 }
@@ -146,6 +149,10 @@ func cargarConfig() {
 	if cfg.Dispositivos == nil {
 		cfg.Dispositivos = []Dispositivo{}
 	}
+	if cfg.Compartida != "" { // de una carpeta compartida a varias
+		cfg.Compartidas = append(cfg.Compartidas, cfg.Compartida)
+		cfg.Compartida = ""
+	}
 }
 
 // guardarConfig debe llamarse con cfgMu tomado.
@@ -161,12 +168,6 @@ func carpetaRecibidos() string {
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
 	return cfg.Recibidos
-}
-
-func carpetaCompartida() string {
-	cfgMu.Lock()
-	defer cfgMu.Unlock()
-	return cfg.Compartida
 }
 
 func prepararRutas() {
